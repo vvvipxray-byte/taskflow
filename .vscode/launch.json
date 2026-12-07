@@ -1,0 +1,19 @@
+{
+    // Press F5 (Run > Start Debugging) to open the app in Chrome.
+    // It opens index.html straight from disk: no server or internet needed.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Open TaskFlow in Chrome (offline)",
+            "file": "${workspaceFolder}/index.html"
+        },
+        {
+            "type": "msedge",
+            "request": "launch",
+            "name": "Open TaskFlow in Edge (offline)",
+            "file": "${workspaceFolder}/index.html"
+        }
+    ]
+}

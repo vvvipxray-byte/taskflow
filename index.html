@@ -1,0 +1,2967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>TaskFlow</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><path d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <style>
+/* ==========================================================
+   TaskFlow design system
+   ========================================================== */
+
+:root {
+  --primary: #4f46e5;
+  --primary-ink: #fff;
+  --primary-soft: color-mix(in srgb, var(--primary) 11%, transparent);
+  --primary-text: color-mix(in srgb, var(--primary) 88%, #000);
+
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --surface-2: #f1f3f8;
+  --surface-hover: #f7f8fb;
+  --text: #0f172a;
+  --text-2: #334155;
+  --muted: #64748b;
+  --border: #e4e7ee;
+  --border-strong: #cbd2de;
+
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --success: #16a34a;
+  --success-soft: #f0fdf4;
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+
+  --p-high: #ef4444;
+  --p-medium: #f59e0b;
+  --p-low: #10b981;
+
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / .05);
+  --shadow: 0 1px 2px rgb(15 23 42 / .04), 0 6px 24px -8px rgb(15 23 42 / .08);
+  --shadow-lg: 0 24px 60px -12px rgb(15 23 42 / .28);
+  --ring: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --primary-soft: color-mix(in srgb, var(--primary) 20%, transparent);
+  --primary-text: color-mix(in srgb, var(--primary) 55%, #fff);
+  --bg: #0b0e14;
+  --surface: #131722;
+  --surface-2: #1a1f2d;
+  --surface-hover: #181d29;
+  --text: #e8ebf3;
+  --text-2: #c3cad8;
+  --muted: #8b95aa;
+  --border: #242a38;
+  --border-strong: #353d50;
+  --danger: #f87171;
+  --danger-soft: rgb(248 113 113 / .1);
+  --success: #4ade80;
+  --success-soft: rgb(74 222 128 / .1);
+  --warning: #fbbf24;
+  --warning-soft: rgb(251 191 36 / .1);
+  --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px -10px rgb(0 0 0 / .5);
+  --shadow-lg: 0 24px 60px -12px rgb(0 0 0 / .7);
+  color-scheme: dark;
+}
+
+/* Fallback colours for browsers without color-mix() (pre-2023) */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  :root { --primary-soft: rgba(79, 70, 229, .11); --primary-text: #4338ca; --ring: 0 0 0 3px rgba(79, 70, 229, .3); }
+  [data-theme="dark"] { --primary-soft: rgba(129, 140, 248, .18); --primary-text: #a5b4fc; }
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font: 15px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--primary-text); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3 { margin: 0; letter-spacing: -.015em; line-height: 1.25; }
+h1 { font-size: 1.7rem; font-weight: 700; }
+h2 { font-size: 1rem; font-weight: 650; display: flex; align-items: center; gap: .5rem; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: none; box-shadow: var(--ring); border-radius: 6px; }
+.icon { flex: none; display: block; }
+.i { display: inline-flex; }
+.muted { color: var(--muted); }
+.small { font-size: .84rem; }
+.text-danger { color: var(--danger); }
+.req { color: var(--danger); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+mark { background: color-mix(in srgb, var(--p-medium) 35%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+kbd {
+  font: 600 .72rem/1 ui-monospace, "SF Mono", Consolas, monospace;
+  padding: .2rem .4rem; border-radius: 5px; border: 1px solid var(--border-strong);
+  border-bottom-width: 2px; background: var(--surface); color: var(--muted);
+}
+
+/* ---------- Layout ---------- */
+.shell { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+.main-col { min-width: 0; }
+main { max-width: 1080px; margin: 0 auto; padding: 36px 40px 96px; outline: none; }
+main:focus, main:focus-visible { outline: none; box-shadow: none; }
+main.enter { animation: enter .28s var(--ease); }
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 18px;
+  padding: 20px 14px; background: var(--surface); border-right: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: .6rem; font-weight: 750; font-size: 1.1rem; color: var(--text); padding: 4px 8px; letter-spacing: -.02em; }
+.brand:hover { text-decoration: none; }
+.logo { width: 30px; height: 30px; border-radius: 9px; background: var(--primary); color: #fff; display: grid; place-items: center; box-shadow: 0 4px 12px -4px var(--primary); }
+.logo .icon { width: 17px; height: 17px; stroke-width: 3; }
+
+.new-btn { justify-content: flex-start; }
+.new-btn kbd { margin-left: auto; background: rgb(255 255 255 / .18); border-color: rgb(255 255 255 / .3); color: #fff; }
+
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav a {
+  display: flex; align-items: center; gap: .7rem; padding: .55rem .7rem; border-radius: var(--radius-sm);
+  color: var(--text-2); font-weight: 500; transition: background .15s, color .15s;
+}
+.nav a:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+.nav a[aria-current="page"] { background: var(--primary-soft); color: var(--primary-text); font-weight: 600; }
+.nav .icon { opacity: .85; }
+.nav-count { margin-left: auto; font-size: .75rem; font-weight: 600; color: var(--muted); background: var(--surface-2); padding: .05rem .5rem; border-radius: 999px; min-width: 1.6rem; text-align: center; }
+.nav-count:empty { display: none; }
+.nav-count.alert { background: var(--danger-soft); color: var(--danger); }
+.nav-label { font-size: .72rem; font-weight: 650; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 0 .7rem .4rem; }
+.nav-tags a { padding: .4rem .7rem; font-size: .9rem; }
+.nav-tags .hash { color: var(--muted); width: 18px; text-align: center; margin-right: -.35rem; }
+
+.sidebar-foot { margin-top: auto; display: flex; align-items: center; gap: 6px; padding-top: 14px; border-top: 1px solid var(--border); }
+.user-card { flex: 1; min-width: 0; display: flex; align-items: center; gap: .65rem; padding: .45rem; border-radius: var(--radius-sm); color: var(--text); }
+.user-card:hover { background: var(--surface-2); text-decoration: none; }
+.user-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.user-text strong { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-text span { font-size: .78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.avatar { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 650; font-size: .82rem; letter-spacing: .02em; }
+.avatar-lg { width: 56px; height: 56px; font-size: 1.15rem; }
+
+.mobilebar { display: none; }
+.backdrop { display: none; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  padding: .58rem 1rem; border-radius: var(--radius-sm); border: 1px solid transparent;
+  font-weight: 600; font-size: .9rem; cursor: pointer; white-space: nowrap; text-decoration: none !important;
+  transition: background .15s, border-color .15s, color .15s, transform .1s, box-shadow .15s;
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: var(--primary-ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08), inset 0 1px 0 rgb(255 255 255 / .12); }
+.btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 88%, #000); }
+.btn-ghost { background: var(--surface); color: var(--text); border-color: var(--border); box-shadow: var(--shadow-sm); }
+.btn-ghost:hover:not(:disabled) { background: var(--surface-2); border-color: var(--border-strong); }
+.btn-ghost-danger { color: var(--danger); }
+.btn-ghost-danger:hover:not(:disabled) { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { filter: brightness(.92); }
+.btn-block { width: 100%; }
+
+.icon-btn {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; flex: none;
+  border-radius: var(--radius-sm); border: 0; background: transparent; color: var(--muted); cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+.icon-btn-danger:hover { background: var(--danger-soft); color: var(--danger); }
+.icon-btn-primary { background: var(--primary); color: #fff; }
+.icon-btn-primary:hover { background: var(--primary); color: #fff; filter: brightness(.92); }
+
+.link { font-size: .86rem; font-weight: 600; }
+
+/* ---------- Page structure ---------- */
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 24px; }
+.eyebrow { font-size: .78rem; font-weight: 650; text-transform: uppercase; letter-spacing: .08em; color: var(--primary-text); margin-bottom: .35rem; }
+.sub { color: var(--muted); margin-top: .35rem; }
+.head-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.back { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); font-weight: 500; font-size: .9rem; margin-bottom: 18px; }
+.back:hover { color: var(--text); text-decoration: none; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+.card + .card, .stack > .card + .card { margin-top: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 14px; }
+.stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+/* ---------- Dashboard ---------- */
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.stat {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center;
+  padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow); color: var(--text); transition: transform .15s var(--ease), border-color .15s, box-shadow .15s;
+}
+.stat:hover { text-decoration: none; transform: translateY(-2px); border-color: var(--border-strong); box-shadow: var(--shadow), 0 10px 24px -14px rgb(15 23 42 / .3); }
+.stat-icon { grid-row: span 2; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; }
+.stat-value { font-size: 1.6rem; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+.stat-label { font-size: .84rem; color: var(--muted); }
+.stat-active .stat-icon { background: var(--primary-soft); color: var(--primary-text); }
+.stat-today .stat-icon { background: var(--warning-soft); color: var(--warning); }
+.stat-overdue .stat-icon { background: var(--danger-soft); color: var(--danger); }
+.stat-done .stat-icon { background: var(--success-soft); color: var(--success); }
+
+.dash-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; margin-bottom: 20px; }
+
+.progress-card { display: flex; align-items: center; gap: 20px; }
+.ring-wrap { position: relative; width: 96px; height: 96px; flex: none; }
+.ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 11; }
+.ring-track { stroke: var(--surface-2); }
+.ring-fill { stroke: var(--success); stroke-linecap: round; transition: stroke-dashoffset .6s var(--ease); }
+.ring-label { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.15rem; }
+.progress-card h2 { margin-bottom: .25rem; }
+
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.bars li { display: grid; grid-template-columns: 92px 1fr 28px; align-items: center; gap: 12px; }
+.bar { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; border-radius: inherit; transition: width .5s var(--ease); min-width: 0; }
+.bar-high { background: var(--p-high); } .bar-medium { background: var(--p-medium); } .bar-low { background: var(--p-low); }
+.bar-val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.activity { list-style: none; margin: 0; padding: 0; }
+.activity li { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.activity li + li { border-top: 1px dashed var(--border); }
+.activity a { flex: 1; color: var(--text); font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activity-dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--success-soft); color: var(--success); flex: none; }
+
+/* ---------- Toolbar, filters, tags ---------- */
+.toolbar { display: flex; gap: 12px; margin-bottom: 14px; }
+.search {
+  flex: 1; display: flex; align-items: center; gap: .6rem; padding: 0 .8rem;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--muted); box-shadow: var(--shadow-sm); transition: border-color .15s, box-shadow .15s;
+}
+.search:focus-within { border-color: var(--primary); box-shadow: var(--ring); }
+.search input { flex: 1; min-width: 0; border: 0; background: none; padding: .62rem 0; outline: none; box-shadow: none; }
+.search input::-webkit-search-cancel-button { cursor: pointer; }
+.search:focus-within kbd { display: none; }
+
+.select select, .form select {
+  appearance: none; padding: .62rem 2.2rem .62rem .85rem; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right .7rem center;
+  cursor: pointer; box-shadow: var(--shadow-sm); height: 100%;
+}
+.select select:focus { border-color: var(--primary); box-shadow: var(--ring); outline: none; }
+
+.segmented { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: 11px; max-width: 100%; }
+.scroll-x { overflow-x: auto; scrollbar-width: none; }
+.scroll-x::-webkit-scrollbar { display: none; }
+.seg-btn {
+  display: inline-flex; align-items: center; gap: .45rem; padding: .42rem .8rem; border: 0; border-radius: 8px;
+  background: none; color: var(--muted); font-weight: 550; font-size: .87rem; cursor: pointer; white-space: nowrap;
+  transition: background .15s, color .15s, box-shadow .15s;
+}
+.seg-btn:hover { color: var(--text); }
+.seg-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm), 0 0 0 1px var(--border); }
+.seg-btn .count { font-size: .72rem; font-weight: 650; padding: 0 .4rem; border-radius: 999px; background: var(--border); color: var(--muted); }
+.seg-btn.active .count { background: var(--primary-soft); color: var(--primary-text); }
+
+.tag-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 14px 0 18px; }
+.tag-row-label { color: var(--muted); margin-right: 2px; }
+.tag-chip {
+  padding: .26rem .7rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text-2); font-size: .82rem; font-weight: 550; cursor: pointer; transition: all .15s;
+}
+.tag-chip span { color: var(--muted); font-weight: 500; margin-left: .15rem; }
+.tag-chip:hover { border-color: var(--border-strong); }
+.tag-chip.active { background: var(--text); border-color: var(--text); color: var(--bg); }
+.tag-chip.active span { color: inherit; opacity: .7; }
+
+/* ---------- Task list ---------- */
+.task-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.task-list.flush { border: 0; box-shadow: none; border-radius: 0; margin: 0 -10px; background: none; }
+.task { display: flex; align-items: center; gap: 14px; padding: 14px 18px; position: relative; transition: background .15s; }
+.task + .task { border-top: 1px solid var(--border); }
+.task:hover { background: var(--surface-hover); }
+.task-list.flush .task { padding: 11px 10px; border-radius: var(--radius-sm); }
+.task-list.flush .task + .task { border-top: 0; }
+.task.is-overdue::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--danger); }
+.task-list.flush .task.is-overdue::before { display: none; }
+.task-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; color: var(--text); }
+.task-body:hover { text-decoration: none; }
+.task-title { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+a.task-body:hover .task-title { color: var(--primary-text); }
+.task.is-done .task-title { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border-strong); }
+.task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: .79rem; color: var(--muted); }
+.task-actions { display: flex; gap: 2px; opacity: 0; transition: opacity .15s; }
+.task:hover .task-actions, .task:focus-within .task-actions { opacity: 1; }
+@media (hover: none) { .task-actions { opacity: 1; } }
+
+/* Round checkbox button */
+.check {
+  width: 22px; height: 22px; flex: none; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 2px solid var(--border-strong); background: var(--surface); color: transparent; padding: 0;
+  transition: background .15s, border-color .15s, color .15s, transform .15s var(--ease);
+}
+.check:hover { border-color: var(--success); color: color-mix(in srgb, var(--success) 55%, transparent); }
+.check:active { transform: scale(.88); }
+.check[aria-pressed="true"], .check[data-pressed="true"] { background: var(--success); border-color: var(--success); color: #fff; }
+.check[aria-pressed="true"] .icon { animation: pop .25s var(--ease); }
+.check-lg { width: 34px; height: 34px; border-width: 2.5px; }
+.check-sm { width: 19px; height: 19px; }
+@keyframes pop { from { transform: scale(.4); } }
+
+/* Badges */
+.badge { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
+.due-overdue { color: var(--danger); font-weight: 600; }
+.due-today { color: var(--warning); font-weight: 600; }
+.due-tomorrow { color: var(--text-2); }
+.status-done { color: var(--success); font-weight: 600; }
+.status-active { color: var(--primary-text); font-weight: 600; }
+.prio { display: inline-flex; align-items: center; gap: .35rem; font-weight: 550; white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--muted); }
+.prio-high .dot { background: var(--p-high); } .prio-medium .dot { background: var(--p-medium); } .prio-low .dot { background: var(--p-low); }
+.tag { color: var(--primary-text); font-weight: 500; }
+a.tag { padding: .1rem .5rem; background: var(--primary-soft); border-radius: 999px; font-size: .84rem; }
+a.tag:hover { text-decoration: none; filter: brightness(.95); }
+
+/* Empty states */
+.empty { text-align: center; padding: 48px 20px; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+#list > .empty { background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius); }
+.card .empty { padding: 28px 10px; }
+.empty-icon { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary-text); margin-bottom: .4rem; }
+.empty p { color: var(--muted); max-width: 34ch; margin-bottom: .6rem; }
+
+/* ---------- Task detail ---------- */
+.detail-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.detail-head .check-lg { margin-top: 2px; }
+.detail-title { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: .55rem; }
+.detail-title h1 { word-break: break-word; }
+.detail-head.is-done h1 { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border-strong); }
+.detail-head .task-meta { font-size: .86rem; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; align-items: start; }
+.desc { white-space: pre-wrap; color: var(--text-2); word-break: break-word; }
+
+.progress { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+.progress span { display: block; height: 100%; background: var(--success); border-radius: inherit; transition: width .4s var(--ease); }
+.subtasks { list-style: none; margin: 0 0 12px; padding: 0; }
+.subtask { display: flex; align-items: center; gap: 12px; padding: 8px 6px; border-radius: 8px; }
+.subtask:hover { background: var(--surface-hover); }
+.subtask span { flex: 1; word-break: break-word; }
+.subtask.is-done span { color: var(--muted); text-decoration: line-through; }
+.subtask .icon-btn { width: 28px; height: 28px; opacity: 0; }
+.subtask:hover .icon-btn, .subtask .icon-btn:focus-visible { opacity: 1; }
+@media (hover: none) { .subtask .icon-btn { opacity: 1; } }
+.subtask-form { margin-top: 6px; }
+.input-row { display: flex; gap: 8px; }
+.input-row input { flex: 1; min-width: 0; }
+
+.meta-card { position: sticky; top: 24px; }
+.meta-card dl { margin: 0 0 18px; display: grid; gap: 14px; }
+.meta-card dl > div { display: grid; gap: 4px; }
+.meta-card dt { font-size: .75rem; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.meta-card dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* ---------- Forms ---------- */
+.form { display: flex; flex-direction: column; gap: 20px; }
+.field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.field > label, .label { font-weight: 600; font-size: .9rem; }
+.field-foot { display: flex; justify-content: space-between; gap: 1rem; min-height: 1.1em; }
+.form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), .form textarea, .subtask-form input, .tag-input {
+  width: 100%; padding: .65rem .8rem; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); box-shadow: var(--shadow-sm); transition: border-color .15s, box-shadow .15s;
+}
+.form textarea { resize: vertical; min-height: 104px; line-height: 1.5; }
+.form input::placeholder, .form textarea::placeholder, .subtask-form input::placeholder { color: var(--muted); opacity: .75; }
+.form input:hover, .form textarea:hover, .subtask-form input:hover, .tag-input:hover { border-color: var(--border-strong); }
+.form input:focus, .form textarea:focus, .subtask-form input:focus, .tag-input:focus-within { outline: none; border-color: var(--primary); box-shadow: var(--ring); }
+.form [aria-invalid="true"], .subtask-form [aria-invalid="true"], .has-error .tag-input { border-color: var(--danger) !important; }
+.form [aria-invalid="true"]:focus, .has-error .tag-input:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent) !important; }
+.error { color: var(--danger); font-size: .82rem; font-weight: 500; }
+.error:empty { display: none; }
+.hint, .counter { color: var(--muted); font-size: .8rem; margin-left: auto; font-variant-numeric: tabular-nums; }
+.counter.near { color: var(--warning); font-weight: 600; }
+.subtask-form .error { display: block; margin-top: 4px; }
+
+.form-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+.preview { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 12px; }
+.preview .task-list { pointer-events: none; }
+.preview .eyebrow { margin: 0; }
+
+.prio-picker { display: flex; width: 100%; }
+.seg-radio { flex: 1; position: relative; cursor: pointer; }
+.seg-radio input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.seg-radio span { display: flex; align-items: center; justify-content: center; gap: .45rem; padding: .5rem; border-radius: 8px; font-weight: 550; font-size: .9rem; color: var(--muted); transition: all .15s; }
+.seg-radio:hover span { color: var(--text); }
+.seg-radio input:checked + span { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm), 0 0 0 1px var(--border); }
+.seg-radio input:focus-visible + span { box-shadow: var(--ring); }
+
+.date-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.date-row input { max-width: 200px; }
+.quick-dates { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip-btn { padding: .35rem .7rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: .82rem; font-weight: 550; color: var(--text-2); cursor: pointer; transition: all .15s; }
+.chip-btn:hover { border-color: var(--primary); color: var(--primary-text); background: var(--primary-soft); }
+
+.tag-input { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: .4rem .5rem !important; cursor: text; min-height: 44px; }
+.chips { display: contents; }
+.chip { display: inline-flex; align-items: center; gap: .25rem; padding: .2rem .25rem .2rem .6rem; border-radius: 999px; background: var(--primary-soft); color: var(--primary-text); font-size: .84rem; font-weight: 550; animation: pop .2s var(--ease); }
+.chip button { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 0; background: none; color: inherit; cursor: pointer; padding: 0; }
+.chip button:hover { background: color-mix(in srgb, var(--primary) 22%, transparent); }
+.tag-input .chip-input { flex: 1; min-width: 140px; border: 0 !important; box-shadow: none !important; padding: .25rem !important; background: none !important; outline: none; }
+
+.switch { display: inline-flex; align-items: center; gap: .75rem; cursor: pointer; font-weight: 550; user-select: none; width: fit-content; }
+.switch input { position: absolute; opacity: 0; }
+.track { width: 40px; height: 23px; border-radius: 999px; background: var(--border-strong); position: relative; transition: background .2s; flex: none; }
+.track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: transform .2s var(--ease); }
+.switch input:checked + .track { background: var(--success); }
+.switch input:checked + .track::after { transform: translateX(17px); }
+.switch input:focus-visible + .track { box-shadow: var(--ring); }
+
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 18px; border-top: 1px solid var(--border); }
+
+/* ---------- Settings ---------- */
+.settings { display: flex; flex-direction: column; gap: 20px; max-width: 780px; }
+.section-head { margin-bottom: 18px; }
+.section-head h2 { font-size: 1.05rem; margin-bottom: .2rem; }
+.section-head h2 .icon { color: var(--primary-text); }
+.profile-preview { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.profile-preview > div { display: flex; flex-direction: column; min-width: 0; }
+.profile-preview strong { font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+.swatch { position: relative; cursor: pointer; }
+.swatch input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.swatch span { width: 34px; height: 34px; border-radius: 50%; background: var(--c); display: grid; place-items: center; color: transparent; transition: transform .15s var(--ease), box-shadow .15s; }
+.swatch:hover span { transform: scale(1.08); }
+.swatch input:checked + span { color: #fff; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--c); }
+.swatch input:focus-visible + span { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--text); }
+
+.theme-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.theme-opt { position: relative; cursor: pointer; }
+.theme-opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.theme-opt span { display: flex; flex-direction: column; align-items: center; gap: .45rem; padding: 16px 10px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); font-weight: 550; font-size: .9rem; color: var(--text-2); transition: all .15s; }
+.theme-opt:hover span { border-color: var(--border-strong); }
+.theme-opt input:checked + span { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-text); }
+.theme-opt input:focus-visible + span { box-shadow: var(--ring); }
+
+.data-rows { display: flex; flex-direction: column; }
+.data-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; }
+.data-row + .data-row { border-top: 1px solid var(--border); }
+.data-row p { margin-top: 2px; }
+
+.shortcuts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; }
+.shortcuts li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+.shortcuts li > span:last-child { color: var(--text-2); font-size: .9rem; }
+
+/* ---------- 404 ---------- */
+.not-found { text-align: center; padding: 72px 20px; display: flex; flex-direction: column; align-items: center; gap: .7rem; }
+.not-found .big { font-size: 5.5rem; font-weight: 800; line-height: 1; letter-spacing: -.05em; background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 40%, var(--p-high))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.not-found p.muted { max-width: 40ch; margin-bottom: .8rem; }
+
+/* ---------- Toasts ---------- */
+.toasts { position: fixed; bottom: 22px; right: 22px; z-index: 100; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; pointer-events: none; }
+.toast {
+  pointer-events: auto; display: flex; align-items: center; gap: 10px; max-width: min(420px, calc(100vw - 32px));
+  padding: 10px 10px 10px 14px; border-radius: 12px; background: #111827; color: #f9fafb;
+  box-shadow: var(--shadow-lg); font-size: .9rem; opacity: 0; transform: translateY(12px) scale(.97);
+  transition: opacity .22s var(--ease), transform .22s var(--ease);
+}
+[data-theme="dark"] .toast { background: #f3f4f6; color: #111827; }
+.toast.show { opacity: 1; transform: none; }
+.toast-icon { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; flex: none; background: rgb(255 255 255 / .12); }
+[data-theme="dark"] .toast-icon { background: rgb(0 0 0 / .08); }
+.toast-success .toast-icon { background: #16a34a; color: #fff; }
+.toast-error .toast-icon { background: #dc2626; color: #fff; }
+.toast-msg { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.toast-action { border: 0; background: none; color: #a5b4fc; font-weight: 700; cursor: pointer; padding: .3rem .5rem; border-radius: 6px; }
+[data-theme="dark"] .toast-action { color: #4338ca; }
+.toast-action:hover { background: rgb(255 255 255 / .1); }
+.toast-close { border: 0; background: none; color: inherit; opacity: .55; cursor: pointer; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; }
+.toast-close:hover { opacity: 1; }
+
+/* ---------- Dialog ---------- */
+.dialog { border: 0; padding: 0; border-radius: 18px; width: min(420px, calc(100vw - 32px)); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); }
+.dialog[open] { animation: dialog-in .22s var(--ease); }
+.dialog::backdrop { background: rgb(15 23 42 / .45); backdrop-filter: blur(3px); }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+.dialog-body { padding: 24px; display: grid; gap: 16px; }
+.dialog-body h2 { font-size: 1.1rem; margin-bottom: .35rem; }
+.dialog-body p { color: var(--muted); }
+.dialog-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary-text); }
+.dialog-icon.danger { background: var(--danger-soft); color: var(--danger); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .form-layout { grid-template-columns: 1fr; }
+  .preview { position: static; order: -1; }
+}
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar {
+    position: fixed; inset: 0 auto 0 0; width: 280px; z-index: 50; transform: translateX(-100%);
+    transition: transform .25s var(--ease), visibility .25s; visibility: hidden;
+  }
+  .nav-open .sidebar { transform: none; visibility: visible; box-shadow: var(--shadow-lg); }
+  .backdrop { display: block; position: fixed; inset: 0; z-index: 40; background: rgb(15 23 42 / .4); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .nav-open .backdrop { opacity: 1; pointer-events: auto; }
+  .mobilebar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px;
+    position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+  }
+  .new-btn kbd { display: none; }
+  main { padding: 24px 18px 80px; }
+  .dash-grid, .detail-grid { grid-template-columns: 1fr; }
+  .meta-card { position: static; }
+}
+@media (max-width: 600px) {
+  h1 { font-size: 1.45rem; }
+  .page-head { align-items: flex-start; }
+  .page-head > .btn, .head-actions { width: 100%; }
+  .head-actions .btn { flex: 1; }
+  .stat { padding: 14px; }
+  .stat-icon { width: 36px; height: 36px; }
+  .stat-value { font-size: 1.35rem; }
+  .toolbar { flex-direction: column; }
+  .search kbd { display: none; }
+  .grid-2, .shortcuts { grid-template-columns: 1fr; }
+  .task { padding: 13px 14px; gap: 12px; }
+  .task-actions { display: none; }
+  .data-row { flex-wrap: wrap; }
+  .toasts { left: 16px; right: 16px; bottom: 16px; align-items: stretch; }
+  .toast { max-width: none; }
+}
+
+/* ---------- Auth pages (login / register) ---------- */
+.auth-mode .sidebar, .auth-mode .mobilebar, .auth-mode .backdrop { display: none !important; }
+.auth-mode .shell { grid-template-columns: 1fr; }
+.auth-mode main { max-width: none; padding: 0; }
+
+.auth { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 100vh; }
+.auth-hero {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 40px;
+  padding: 44px 56px; color: #fff;
+  background: linear-gradient(150deg, #4f46e5, #1e1b4b);
+  background: radial-gradient(circle at 12% 8%, rgb(255 255 255 / .16), transparent 42%),
+              linear-gradient(150deg, var(--primary), color-mix(in srgb, var(--primary) 30%, #0b0b1e));
+}
+.auth-hero::after {
+  content: ""; position: absolute; width: 520px; height: 520px; right: -180px; bottom: -220px; border-radius: 50%;
+  border: 70px solid rgb(255 255 255 / .05); pointer-events: none;
+}
+.brand-hero { color: #fff; padding: 0; position: relative; z-index: 1; }
+.brand-hero .logo { background: rgb(255 255 255 / .18); box-shadow: none; }
+.hero-copy { position: relative; z-index: 1; }
+.hero-copy h2 { display: block; font-size: 2.15rem; line-height: 1.15; letter-spacing: -.03em; max-width: 15ch; margin-bottom: 26px; }
+.hero-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.hero-points li { display: flex; align-items: center; gap: 12px; color: rgb(255 255 255 / .9); }
+.hero-points .icon { width: 34px; height: 34px; padding: 8px; border-radius: 10px; background: rgb(255 255 255 / .14); }
+.hero-list { position: relative; z-index: 1; max-width: 440px; border: 0; transform: rotate(-2deg); box-shadow: 0 30px 60px -20px rgb(0 0 0 / .55); }
+
+.auth-panel { position: relative; display: grid; place-items: center; padding: 56px 24px; background: var(--bg); }
+.auth-theme { position: absolute; top: 18px; right: 18px; }
+.auth-card { width: 100%; max-width: 400px; }
+.auth-card h1 { font-size: 1.85rem; }
+.auth-card .sub { margin-bottom: 24px; }
+.auth-card .form { gap: 18px; }
+.auth-switch { text-align: center; margin-top: 24px; color: var(--muted); font-size: .92rem; }
+.auth-switch a { font-weight: 650; }
+.btn-lg { padding: .8rem 1.1rem; font-size: .98rem; }
+.fine-print { display: flex; gap: .45rem; align-items: flex-start; font-size: .8rem; color: var(--muted); margin-top: -4px; }
+.fine-print .icon { margin-top: 3px; }
+
+.form-alert { display: flex; gap: .6rem; align-items: flex-start; padding: 11px 14px; border-radius: var(--radius-sm); margin-bottom: 18px; font-size: .9rem; line-height: 1.45; }
+.form-alert .icon { margin-top: 2px; }
+.form-alert-error { background: var(--danger-soft); color: var(--danger); border: 1px solid rgb(220 38 38 / .25); }
+.form-alert-info { background: var(--primary-soft); color: var(--primary-text); }
+.form-alert a { color: inherit; font-weight: 700; text-decoration: underline; }
+
+.input-icon { position: relative; }
+.input-icon > .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.form .input-icon input { padding-left: 2.5rem !important; }
+
+.password-wrap { position: relative; }
+.form .password-wrap input { padding-right: 2.9rem !important; }
+.pw-toggle {
+  position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px;
+  display: grid; place-items: center; border: 0; border-radius: 7px; background: none; color: var(--muted); cursor: pointer;
+}
+.pw-toggle:hover { color: var(--text); background: var(--surface-2); }
+.caps-hint { display: flex; align-items: center; gap: .35rem; color: var(--warning); font-size: .8rem; font-weight: 600; }
+
+.pw-meter { display: flex; align-items: center; gap: 10px; }
+.pw-bars { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.pw-bars i { height: 5px; border-radius: 999px; background: var(--surface-2); transition: background .2s; }
+[data-theme="dark"] .pw-bars i { background: var(--border); }
+.pw-meter[data-score="1"] i:nth-child(-n+1) { background: var(--danger); }
+.pw-meter[data-score="2"] i:nth-child(-n+2) { background: var(--p-medium); }
+.pw-meter[data-score="3"] i:nth-child(-n+3) { background: #84cc16; }
+.pw-meter[data-score="4"] i { background: var(--success); }
+.pw-label { font-size: .78rem; font-weight: 650; color: var(--muted); min-width: 48px; text-align: right; }
+.pw-rules { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .8rem; color: var(--muted); }
+.pw-rules li { display: flex; align-items: center; gap: .35rem; transition: color .15s; }
+.pw-rules .icon { width: 15px; height: 15px; padding: 2px; border-radius: 50%; background: var(--surface-2); color: transparent; transition: all .15s; }
+[data-theme="dark"] .pw-rules .icon { background: var(--border); }
+.pw-rules li.ok { color: var(--success); }
+.pw-rules li.ok .icon { background: var(--success); color: #fff; }
+
+.check-row { display: flex; align-items: center; gap: .65rem; cursor: pointer; font-size: .92rem; color: var(--text-2); user-select: none; width: fit-content; position: relative; }
+.check-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.check-row .box {
+  width: 19px; height: 19px; flex: none; border-radius: 6px; border: 1.5px solid var(--border-strong);
+  display: grid; place-items: center; color: transparent; background: var(--surface); transition: all .15s;
+}
+.check-row input:checked + .box { background: var(--primary); border-color: var(--primary); color: #fff; }
+.check-row input:focus-visible + .box { box-shadow: var(--ring); }
+
+/* Spinner while a form is submitting (password hashing takes a moment) */
+.btn.is-loading { position: relative; color: transparent !important; pointer-events: none; }
+.btn.is-loading::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / .4); border-top-color: #fff; animation: spin .7s linear infinite;
+}
+.btn-ghost.is-loading::after { border-color: var(--border-strong); border-top-color: var(--text); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Settings: account section */
+.form-subtitle { font-size: .95rem; }
+.account-rows { margin-top: 20px; border-top: 1px solid var(--border); }
+.danger-zone {
+  margin-top: 14px; padding: 16px; gap: 12px !important; border-radius: var(--radius-sm);
+  border: 1px solid rgb(220 38 38 / .3); background: var(--danger-soft);
+}
+.danger-zone .input-row input { background: var(--surface); }
+
+@media (max-width: 900px) {
+  .auth { grid-template-columns: 1fr; }
+  .auth-hero { padding: 22px 24px; gap: 14px; }
+  .hero-copy h2 { font-size: 1.35rem; max-width: none; margin-bottom: 0; }
+  .hero-points, .hero-list { display: none; }
+  .auth-panel { place-items: start center; padding: 32px 20px 56px; }
+  .auth-theme { top: -52px; color: #fff; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+</style>
+  <!-- Apply the saved theme before first paint to avoid a flash -->
+  <script>
+    try {
+      var p = JSON.parse(localStorage.getItem("taskflow-prefs") || "{}") || {};
+      var dark = p.theme === "dark" || (p.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      if (p.accent) document.documentElement.style.setProperty("--primary", p.accent);
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a href="#/" class="brand"><span class="logo" data-icon="check"></span>TaskFlow</a>
+
+      <a href="#/tasks/new" class="btn btn-primary btn-block new-btn" data-route="new">
+        <span data-icon="plus"></span>New task<kbd>N</kbd>
+      </a>
+
+      <nav class="nav">
+        <a href="#/" data-route="dashboard"><span data-icon="dashboard"></span>Dashboard</a>
+        <a href="#/tasks" data-route="tasks"><span data-icon="list"></span>Tasks<span class="nav-count" id="count-tasks"></span></a>
+        <a href="#/settings" data-route="settings"><span data-icon="settings"></span>Settings</a>
+      </nav>
+
+      <div class="nav-section" id="tag-section">
+        <p class="nav-label">Tags</p>
+        <nav class="nav nav-tags" id="sidebar-tags" aria-label="Tags"></nav>
+      </div>
+
+      <div class="sidebar-foot">
+        <a href="#/settings" class="user-card" id="user-card"></a>
+        <button type="button" class="icon-btn" data-theme-toggle></button>
+        <button type="button" class="icon-btn icon-btn-danger" data-logout title="Log out" aria-label="Log out"><span data-icon="logout"></span></button>
+      </div>
+    </aside>
+    <div class="backdrop" id="backdrop"></div>
+
+    <div class="main-col">
+      <header class="mobilebar">
+        <button type="button" class="icon-btn" id="menu-btn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><span data-icon="menu"></span></button>
+        <a href="#/" class="brand"><span class="logo" data-icon="check"></span>TaskFlow</a>
+        <a href="#/tasks/new" class="icon-btn icon-btn-primary" aria-label="New task"><span data-icon="plus"></span></a>
+      </header>
+      <main id="app" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <dialog id="dialog" class="dialog" aria-labelledby="dialog-title"></dialog>
+
+  <script>
+/* ===== utils.js ===== */
+/* ---------- Safe storage ----------
+   Some browsers and previews block web storage (strict privacy settings,
+   sandboxed preview panes). Fall back to memory so the app still works,
+   and let the UI warn that nothing will be kept after closing the page. */
+function memoryStorage() {
+  const m = new Map();
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => { m.set(k, String(v)); },
+    removeItem: (k) => { m.delete(k); },
+    clear: () => m.clear(),
+  };
+}
+function openStorage(name) {
+  try {
+    const s = window[name];
+    s.setItem("__taskflow_test__", "1");
+    s.removeItem("__taskflow_test__");
+    return s;
+  } catch { return null; }
+}
+const realLocalStore = openStorage("localStorage");
+const LOCAL_STORE = realLocalStore || memoryStorage();
+const SESSION_STORE = openStorage("sessionStorage") || memoryStorage();
+const STORAGE_PERSISTENT = !!realLocalStore;
+
+/* ==========================================================
+   UTILITIES: small helpers shared by every module
+   ========================================================== */
+
+const DAY_MS = 86400000;
+
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const uid = (prefix = "t") => prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/** Local YYYY-MM-DD for today + offset days (avoids UTC date shifts). */
+function isoDay(offset = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+const parseDay = (s) => new Date(s + "T00:00:00");
+const daysUntil = (s) => Math.round((parseDay(s) - parseDay(isoDay())) / DAY_MS);
+
+/** none | set (done task) | overdue | today | tomorrow | soon | later */
+function dueStatus(t) {
+  if (!t.due) return "none";
+  if (t.done) return "set";
+  const d = daysUntil(t.due);
+  if (d < 0) return "overdue";
+  if (d === 0) return "today";
+  if (d === 1) return "tomorrow";
+  if (d <= 7) return "soon";
+  return "later";
+}
+
+function fmtDate(s) {
+  if (!s) return "";
+  const d = parseDay(s);
+  const sameYear = d.getFullYear() === new Date().getFullYear();
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) });
+}
+
+function relTime(ts) {
+  if (!ts) return "";
+  const s = Math.round((Date.now() - ts) / 1000);
+  if (s < 45) return "just now";
+  if (s < 3600) return `${Math.round(s / 60)}m ago`;
+  if (s < 86400) return `${Math.round(s / 3600)}h ago`;
+  if (s < 86400 * 7) return `${Math.round(s / 86400)}d ago`;
+  return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+function debounce(fn, ms = 150) {
+  let t;
+  return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+}
+
+/** Escape text and wrap the first match of q in <mark>. */
+function highlight(text, q) {
+  if (!q) return esc(text);
+  const i = text.toLowerCase().indexOf(q.toLowerCase());
+  if (i < 0) return esc(text);
+  return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + q.length)) + "</mark>" + esc(text.slice(i + q.length));
+}
+
+const initials = (name) =>
+  (name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
+const longDate = () => new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/* ---------- Icons (inline SVG, stroke style) ---------- */
+const ICONS = {
+  dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  settings: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  trash: '<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  edit: '<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
+  monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  arrowLeft: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+  refresh: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',
+  inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  flag: '<path d="M4 22V4a1 1 0 0 1 1-1h13l-2.5 5L18 13H5"/>',
+  keyboard: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M8 16h8M10 13h4"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24M1 1l22 22"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
+  database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',
+};
+
+function icon(name, size = 18) {
+  return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+}
+
+</script>
+  <script>
+/* ===== store.js ===== */
+/* ==========================================================
+   STATE MANAGEMENT
+   A Redux-style store: one state tree, changed only by
+   dispatching actions to a pure reducer. Views subscribe and
+   re-render on change; state is persisted to LOCAL_STORE.
+   ========================================================== */
+
+const STORAGE_KEY = "taskflow-state-v2";
+const LEGACY_KEY = "taskflow-state-v1";
+const PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
+const FILTER_KEYS = ["all", "active", "today", "overdue", "done"];
+const SORT_KEYS = ["smart", "due", "priority", "created", "title"];
+
+function seedState() {
+  const now = Date.now();
+  const task = (o) => normalizeTask({ description: "", tags: [], subtasks: [], ...o });
+  return {
+    user: { name: "Guest", email: "", avatarColor: "#4f46e5" },
+    prefs: { theme: "system", accent: "#4f46e5" },
+    view: { filter: "all", sort: "smart", tag: "", search: "" },
+    tasks: [
+      task({ id: "t1", title: "Prepare sprint demo", description: "Walk through the new dashboard and the routing changes.\nKeep it under 10 minutes.", priority: "high", due: isoDay(0), tags: ["work"], createdAt: now - 5 * DAY_MS,
+        subtasks: [{ text: "Write the outline", done: true }, { text: "Record a backup video", done: false }, { text: "Share slides with the team", done: false }] }),
+      task({ id: "t2", title: "Renew gym membership", priority: "medium", due: isoDay(-2), tags: ["personal"], createdAt: now - 6 * DAY_MS }),
+      task({ id: "t3", title: "Review pull request #42", description: "Check the form validation edge cases.", priority: "high", due: isoDay(1), tags: ["work", "code"], createdAt: now - 2 * DAY_MS }),
+      task({ id: "t4", title: "Plan weekend hike", priority: "low", due: isoDay(5), tags: ["personal"], createdAt: now - DAY_MS,
+        subtasks: [{ text: "Check the weather", done: false }, { text: "Pack snacks", done: false }] }),
+      task({ id: "t5", title: "Read chapter 4 of the design book", priority: "low", tags: ["learning"], createdAt: now - 3 * 3600000 }),
+      task({ id: "t6", title: "Set up the project repository", priority: "medium", done: true, completedAt: now - 2 * 3600000, tags: ["code"], createdAt: now - 7 * DAY_MS }),
+      task({ id: "t7", title: "Book dentist appointment", priority: "medium", done: true, completedAt: now - DAY_MS, tags: ["personal"], createdAt: now - 4 * DAY_MS }),
+    ],
+  };
+}
+
+/** Coerce anything task-like into a valid task, or null. Used for seeds, migration and import. */
+function normalizeTask(t) {
+  if (!t || typeof t !== "object" || typeof t.title !== "string" || !t.title.trim()) return null;
+  const done = !!t.done;
+  return {
+    id: typeof t.id === "string" && t.id ? t.id : uid(),
+    title: t.title.trim().slice(0, 80),
+    description: typeof t.description === "string" ? t.description.slice(0, 500) : "",
+    priority: PRIORITY_RANK[t.priority] !== undefined ? t.priority : "medium",
+    due: /^\d{4}-\d{2}-\d{2}$/.test(t.due || "") ? t.due : "",
+    done,
+    tags: Array.isArray(t.tags)
+      ? [...new Set(t.tags.filter((x) => typeof x === "string").map((x) => x.trim().toLowerCase()).filter(Boolean))].slice(0, 5)
+      : [],
+    subtasks: Array.isArray(t.subtasks)
+      ? t.subtasks.filter((s) => s && typeof s.text === "string" && s.text.trim())
+          .map((s) => ({ id: typeof s.id === "string" && s.id ? s.id : uid("s"), text: s.text.trim().slice(0, 80), done: !!s.done }))
+      : [],
+    createdAt: Number(t.createdAt) || Date.now(),
+    completedAt: done ? Number(t.completedAt) || Date.now() : null,
+  };
+}
+
+/** Validate an imported JSON file. Throws a readable Error on bad input. */
+function parseImport(data) {
+  const raw = Array.isArray(data) ? data : data && Array.isArray(data.tasks) ? data.tasks : null;
+  if (!raw) throw new Error("That file doesn't contain a task list.");
+  const seen = new Set();
+  const tasks = raw.map(normalizeTask).filter(Boolean).map((t) => {
+    if (seen.has(t.id)) t.id = uid();
+    seen.add(t.id);
+    return t;
+  });
+  if (!tasks.length) throw new Error("No valid tasks were found in that file.");
+  return tasks;
+}
+
+const mapTask = (state, id, fn) => ({ ...state, tasks: state.tasks.map((t) => (t.id === id ? fn(t) : t)) });
+
+function reducer(state, action) {
+  switch (action.type) {
+    case "TASK_ADD":
+      return { ...state, tasks: [action.task, ...state.tasks] };
+
+    case "TASK_UPDATE":
+      return mapTask(state, action.id, (t) => {
+        const next = { ...t, ...action.changes };
+        if ("done" in action.changes && action.changes.done !== t.done) next.completedAt = next.done ? Date.now() : null;
+        return next;
+      });
+
+    case "TASK_TOGGLE":
+      return mapTask(state, action.id, (t) => ({ ...t, done: !t.done, completedAt: t.done ? null : Date.now() }));
+
+    case "TASK_DELETE":
+      return { ...state, tasks: state.tasks.filter((t) => t.id !== action.id) };
+
+    case "TASKS_CLEAR_DONE":
+      return { ...state, tasks: state.tasks.filter((t) => !t.done) };
+
+    case "TASKS_RESTORE": // undo: put removed tasks back without touching anything added since
+      return { ...state, tasks: [...state.tasks, ...action.tasks.filter((r) => !state.tasks.some((t) => t.id === r.id))] };
+
+    case "SUBTASK_ADD":
+      return mapTask(state, action.taskId, (t) => ({ ...t, subtasks: [...t.subtasks, action.subtask] }));
+
+    case "SUBTASK_TOGGLE":
+      return mapTask(state, action.taskId, (t) => ({
+        ...t, subtasks: t.subtasks.map((s) => (s.id === action.id ? { ...s, done: !s.done } : s)),
+      }));
+
+    case "SUBTASK_DELETE":
+      return mapTask(state, action.taskId, (t) => ({ ...t, subtasks: t.subtasks.filter((s) => s.id !== action.id) }));
+
+    case "VIEW_SET":
+      return { ...state, view: { ...state.view, ...action.changes } };
+
+    case "USER_UPDATE":
+      return { ...state, user: { ...state.user, ...action.changes } };
+
+    case "PREFS_UPDATE":
+      return { ...state, prefs: { ...state.prefs, ...action.changes } };
+
+    case "IMPORT":
+      return { ...state, tasks: action.tasks, view: { ...state.view, tag: "", search: "" } };
+
+    case "SESSION_START": // logging in loads that user's data
+      return { ...action.data, session: { userId: action.userId } };
+
+    case "SESSION_END": // logging out clears everything but the theme
+      return guestState(state.prefs);
+
+    case "RESET": { // sample tasks + default settings, but keep who is logged in
+      const seed = seedState();
+      return { ...seed, user: { ...seed.user, name: state.user.name, email: state.user.email }, session: state.session };
+    }
+
+    default:
+      return state;
+  }
+}
+
+function createStore(reducer, preloaded) {
+  let state = preloaded;
+  const listeners = new Set();
+  return {
+    getState: () => state,
+    dispatch(action) {
+      const prev = state;
+      state = reducer(state, action);
+      if (state !== prev) listeners.forEach((fn) => fn(state, action));
+      return action;
+    },
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+  };
+}
+
+const DATA_PREFIX = "taskflow-data-";   // + user id: each account's tasks and settings
+const PREFS_KEY = "taskflow-prefs";     // last-used theme, so the login page matches
+
+/** Merge saved data over defaults so older or partial saves still load. */
+function hydrate(saved) {
+  const seed = seedState();
+  return {
+    user: { ...seed.user, ...saved.user },
+    prefs: { ...seed.prefs, ...saved.prefs },
+    view: { ...seed.view, ...saved.view, search: "" },
+    tasks: Array.isArray(saved.tasks) ? saved.tasks.map(normalizeTask).filter(Boolean) : [],
+  };
+}
+
+function loadUserData(userId) {
+  try {
+    const raw = LOCAL_STORE.getItem(DATA_PREFIX + userId);
+    return raw ? hydrate(JSON.parse(raw)) : null;
+  } catch { return null; }
+}
+
+/** Tasks saved by earlier versions of the app, before accounts existed. */
+function loadLegacyData() {
+  try {
+    const v2 = JSON.parse(LOCAL_STORE.getItem(STORAGE_KEY) || "null");
+    if (v2 && Array.isArray(v2.tasks) && v2.tasks.length) return hydrate(v2);
+    const v1 = JSON.parse(LOCAL_STORE.getItem(LEGACY_KEY) || "null");
+    if (v1 && Array.isArray(v1.tasks) && v1.tasks.length) return hydrate({ tasks: v1.tasks });
+  } catch { /* unreadable: ignore */ }
+  return null;
+}
+function clearLegacyData() {
+  try { LOCAL_STORE.removeItem(STORAGE_KEY); LOCAL_STORE.removeItem(LEGACY_KEY); } catch { /* ignore */ }
+}
+
+function loadLastPrefs() {
+  try { return { ...seedState().prefs, ...JSON.parse(LOCAL_STORE.getItem(PREFS_KEY) || "{}") }; }
+  catch { return seedState().prefs; }
+}
+
+/** State while nobody is logged in: no tasks, last-used theme. */
+function guestState(prefs = loadLastPrefs()) {
+  return { ...seedState(), tasks: [], prefs, session: null };
+}
+
+const store = createStore(reducer, guestState());
+
+// Persist: the logged-in user's data under their own key, plus the theme for the login page
+let lastSavedPrefs = null;
+store.subscribe((state) => {
+  try {
+    if (state.prefs !== lastSavedPrefs) {
+      lastSavedPrefs = state.prefs;
+      LOCAL_STORE.setItem(PREFS_KEY, JSON.stringify(state.prefs));
+    }
+    if (state.session) {
+      const { session, ...data } = state;
+      LOCAL_STORE.setItem(DATA_PREFIX + session.userId, JSON.stringify({ ...data, view: { ...data.view, search: "" } }));
+    }
+  } catch { /* storage full or blocked */ }
+});
+
+
+/* ---------- Selectors: derived data, never stored ---------- */
+const byDueThenPriority = (a, b) =>
+  (a.due || "9999").localeCompare(b.due || "9999") || PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
+
+const SORTERS = {
+  smart: (a, b) => a.done - b.done || byDueThenPriority(a, b) || b.createdAt - a.createdAt,
+  due: byDueThenPriority,
+  priority: (a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] || byDueThenPriority(a, b),
+  created: (a, b) => b.createdAt - a.createdAt,
+  title: (a, b) => a.title.localeCompare(b.title),
+};
+
+function matchesFilter(t, filter) {
+  switch (filter) {
+    case "active": return !t.done;
+    case "done": return t.done;
+    case "today": return dueStatus(t) === "today";
+    case "overdue": return dueStatus(t) === "overdue";
+    default: return true;
+  }
+}
+
+const selectors = {
+  visibleTasks(state) {
+    const { filter, tag, search, sort } = state.view;
+    const q = search.trim().toLowerCase();
+    return state.tasks
+      .filter((t) => matchesFilter(t, filter))
+      .filter((t) => !tag || t.tags.includes(tag))
+      .filter((t) => !q || t.title.toLowerCase().includes(q) || t.description.toLowerCase().includes(q) || t.tags.some((x) => x.includes(q)))
+      .sort(SORTERS[sort] || SORTERS.smart);
+  },
+  filterCounts(state) {
+    return Object.fromEntries(FILTER_KEYS.map((k) => [k, state.tasks.filter((t) => matchesFilter(t, k)).length]));
+  },
+  stats(state) {
+    const total = state.tasks.length;
+    const done = state.tasks.filter((t) => t.done).length;
+    const c = selectors.filterCounts(state);
+    return { total, done, active: total - done, today: c.today, overdue: c.overdue, pct: total ? Math.round((done / total) * 100) : 0 };
+  },
+  upNext(state, n) {
+    return state.tasks.filter((t) => !t.done).sort(byDueThenPriority).slice(0, n);
+  },
+  recentlyDone(state, n) {
+    return state.tasks.filter((t) => t.done).sort((a, b) => b.completedAt - a.completedAt).slice(0, n);
+  },
+  priorityCounts(state) {
+    const out = { high: 0, medium: 0, low: 0 };
+    state.tasks.forEach((t) => { if (!t.done) out[t.priority]++; });
+    return out;
+  },
+  allTags(state) {
+    const counts = new Map();
+    state.tasks.forEach((t) => t.tags.forEach((tag) => counts.set(tag, (counts.get(tag) || 0) + 1)));
+    return [...counts].map(([tag, count]) => ({ tag, count })).sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+  },
+  taskById: (state, id) => state.tasks.find((t) => t.id === id),
+};
+
+</script>
+  <script>
+/* ===== auth.js ===== */
+/* ==========================================================
+   AUTHENTICATION (works offline)
+   - Accounts are kept in LOCAL_STORE.
+   - Passwords are never stored: each gets a random salt and is
+     hashed with PBKDF2-SHA-256 (100,000 rounds, Web Crypto).
+   - "Keep me logged in" stores the session in LOCAL_STORE for
+     30 days; otherwise SESSION_STORE (ends with the browser).
+   - Repeated wrong passwords trigger a short lockout.
+   Note: this keeps passwords safe at rest, but everything lives
+   in this browser, so it's only as private as the device. A real
+   multi-user product would check logins on a server.
+   ========================================================== */
+
+class AuthError extends Error {
+  constructor(message, field = null) {
+    super(message);
+    this.name = "AuthError";
+    this.field = field; // which form field the error belongs to, if any
+  }
+}
+
+/** Plain-JS SHA-256, only used if the browser has no Web Crypto. */
+function sha256Hex(text) {
+  const ascii = unescape(encodeURIComponent(text));
+  const rotr = (v, n) => (v >>> n) | (v << (32 - n));
+  const maxWord = 2 ** 32;
+  const H = [], K = [], composite = {};
+  for (let c = 2, n = 0; n < 64; c++) {
+    if (composite[c]) continue;
+    for (let i = 0; i < 313; i += c) composite[i] = c;
+    if (n < 8) H[n] = (Math.pow(c, 1 / 2) * maxWord) | 0;
+    K[n++] = (Math.pow(c, 1 / 3) * maxWord) | 0;
+  }
+  let msg = ascii + "\x80";
+  while (msg.length % 64 - 56) msg += "\x00";
+  const words = [];
+  for (let i = 0; i < msg.length; i++) words[i >> 2] |= msg.charCodeAt(i) << ((3 - i) % 4) * 8;
+  words[words.length] = (ascii.length * 8 / maxWord) | 0;
+  words[words.length] = ascii.length * 8;
+  let hash = H.slice();
+  for (let j = 0; j < words.length; j += 16) {
+    const w = words.slice(j, j + 16);
+    const old = hash.slice();
+    for (let i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const a = hash[0], e = hash[4];
+      if (i >= 16) w[i] = (w[i - 16] + (rotr(w15, 7) ^ rotr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rotr(w2, 17) ^ rotr(w2, 19) ^ (w2 >>> 10))) | 0;
+      const t1 = hash[7] + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & hash[5]) ^ (~e & hash[6])) + K[i] + w[i];
+      const t2 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(t1 + t2) | 0].concat(hash);
+      hash[4] = (hash[4] + t1) | 0;
+      hash.length = 8;
+    }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + old[i]) | 0;
+  }
+  return hash.map((h) => (h >>> 0).toString(16).padStart(8, "0")).join("");
+}
+
+const auth = (() => {
+  const ACCOUNTS_KEY = "taskflow-accounts";
+  const SESSION_KEY = "taskflow-session";
+  const SESSION_MS = 30 * DAY_MS;
+  const ITERATIONS = 100000;
+  const MAX_ATTEMPTS = 5;
+  const LOCK_MS = 30000;
+  const attempts = new Map(); // email -> { count, until }
+
+  const readAccounts = () => {
+    try { const list = JSON.parse(LOCAL_STORE.getItem(ACCOUNTS_KEY) || "[]"); return Array.isArray(list) ? list : []; }
+    catch { return []; }
+  };
+  const writeAccounts = (list) => {
+    try { LOCAL_STORE.setItem(ACCOUNTS_KEY, JSON.stringify(list)); }
+    catch { throw new AuthError("Couldn't save your account because this browser's storage is full or blocked."); }
+  };
+  const normEmail = (e) => String(e || "").trim().toLowerCase();
+  const toHex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+  const publicUser = (a) => ({ id: a.id, name: a.name, email: a.email, createdAt: a.createdAt });
+  const hasWebCrypto = () => !!(window.crypto && crypto.subtle);
+
+  async function derive(password, salt, algo) {
+    if (algo === "pbkdf2-sha256") {
+      if (!hasWebCrypto()) throw new AuthError("This browser can't check this password. Try a different browser.");
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode(salt), iterations: ITERATIONS }, key, 256);
+      return toHex(bits);
+    }
+    let h = password;
+    for (let i = 0; i < 5000; i++) h = sha256Hex(salt + h); // fallback: iterated, salted SHA-256
+    return h;
+  }
+
+  async function makeSecret(password) {
+    const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+    const algo = hasWebCrypto() ? "pbkdf2-sha256" : "sha256-iter";
+    return { salt, algo, hash: await derive(password, salt, algo) };
+  }
+
+  /** Compare without stopping at the first different character. */
+  const sameHash = (a, b) => {
+    if (a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+  };
+  const checkPassword = async (account, password) => sameHash(await derive(password, account.salt, account.algo), account.hash);
+
+  return {
+    SESSION_KEY,
+    hasAccounts: () => readAccounts().length > 0,
+    emailTaken: (email, exceptId) => readAccounts().some((a) => a.email === normEmail(email) && a.id !== exceptId),
+    getUser(id) {
+      const a = readAccounts().find((x) => x.id === id);
+      return a ? publicUser(a) : null;
+    },
+
+    async register({ name, email, password }) {
+      email = normEmail(email);
+      if (this.emailTaken(email)) throw new AuthError("An account with this email already exists.", "email");
+      const account = { id: uid("u"), name: name.trim(), email, ...(await makeSecret(password)), createdAt: Date.now() };
+      writeAccounts([...readAccounts(), account]);
+      return publicUser(account);
+    },
+
+    async login(email, password) {
+      email = normEmail(email);
+      const rec = attempts.get(email) || { count: 0, until: 0 };
+      if (rec.until > Date.now()) {
+        throw new AuthError(`Too many failed attempts. Try again in ${Math.ceil((rec.until - Date.now()) / 1000)} seconds.`);
+      }
+      const account = readAccounts().find((a) => a.email === email);
+      // Hash even when the email is unknown, so both cases take about the same time
+      const ok = account ? await checkPassword(account, password) : (await makeSecret(password), false);
+      if (!ok) {
+        rec.count += 1;
+        if (rec.count >= MAX_ATTEMPTS) { rec.count = 0; rec.until = Date.now() + LOCK_MS; }
+        attempts.set(email, rec);
+        if (rec.until > Date.now()) throw new AuthError(`Too many failed attempts. Try again in ${LOCK_MS / 1000} seconds.`);
+        const left = MAX_ATTEMPTS - rec.count;
+        throw new AuthError("Incorrect email or password." + (left <= 2 ? ` ${plural(left, "attempt")} left before a short lockout.` : ""));
+      }
+      attempts.delete(email);
+      return publicUser(account);
+    },
+
+    startSession(userId, remember) {
+      this.endSession();
+      const data = JSON.stringify({ userId, expires: remember ? Date.now() + SESSION_MS : null });
+      (remember ? LOCAL_STORE : SESSION_STORE).setItem(SESSION_KEY, data);
+    },
+
+    /** The logged-in user, or null if there's no valid, unexpired session. */
+    currentSession() {
+      for (const storage of [SESSION_STORE, LOCAL_STORE]) {
+        try {
+          const s = JSON.parse(storage.getItem(SESSION_KEY) || "null");
+          if (!s) continue;
+          const user = this.getUser(s.userId);
+          if (!user || (s.expires && s.expires < Date.now())) { storage.removeItem(SESSION_KEY); continue; }
+          return { user, remember: !!s.expires };
+        } catch { /* blocked storage */ }
+      }
+      return null;
+    },
+
+    endSession() {
+      try { LOCAL_STORE.removeItem(SESSION_KEY); SESSION_STORE.removeItem(SESSION_KEY); } catch { /* ignore */ }
+    },
+
+    updateProfile(id, { name, email }) {
+      email = normEmail(email);
+      if (this.emailTaken(email, id)) throw new AuthError("Another account already uses this email.", "email");
+      writeAccounts(readAccounts().map((a) => (a.id === id ? { ...a, name: name.trim(), email } : a)));
+    },
+
+    async verifyPassword(id, password) {
+      const a = readAccounts().find((x) => x.id === id);
+      return a ? checkPassword(a, password) : false;
+    },
+
+    async changePassword(id, current, next) {
+      if (!(await this.verifyPassword(id, current))) throw new AuthError("Your current password is incorrect.", "current");
+      const secret = await makeSecret(next);
+      writeAccounts(readAccounts().map((a) => (a.id === id ? { ...a, ...secret } : a)));
+    },
+
+    deleteAccount(id) {
+      writeAccounts(readAccounts().filter((a) => a.id !== id));
+      try { LOCAL_STORE.removeItem(DATA_PREFIX + id); } catch { /* ignore */ }
+      this.endSession();
+    },
+  };
+})();
+</script>
+<script>
+/* ===== router.js ===== */
+/* ==========================================================
+   ROUTING
+   Hash-based router (works when the page is opened from disk).
+   - :params and ?query parsing
+   - 404 fallback, per-route titles, view cleanup on leave
+   - async leave guards (e.g. "discard unsaved changes?")
+   - replaceQuery() to keep the URL in sync without re-rendering
+   ========================================================== */
+
+function createRouter(routes, { notFound, outlet, onRoute, beforeEach }) {
+  const compiled = routes.map((r) => {
+    const keys = [];
+    const pattern = r.path.replace(/:(\w+)/g, (_, k) => { keys.push(k); return "([^/]+)"; });
+    return { ...r, keys, regex: new RegExp(`^${pattern}/?$`) };
+  });
+
+  let leaveGuard = null;   // () => boolean | Promise<boolean>
+  let guarding = false;
+  let currentHash = location.hash || "#/";
+  let cleanup = null;
+  // Absolute URL for a hash, so history calls work even if the page has a <base> tag
+  const urlFor = (hash) => location.href.split("#")[0] + hash;
+
+  function parse() {
+    const hash = location.hash.slice(1) || "/";
+    const [path, qs = ""] = hash.split("?");
+    return { path, query: Object.fromEntries(new URLSearchParams(qs)) };
+  }
+
+  function match(path) {
+    for (const r of compiled) {
+      const m = path.match(r.regex);
+      if (m) {
+        const params = {};
+        r.keys.forEach((k, i) => (params[k] = decodeURIComponent(m[i + 1])));
+        return { route: r, params };
+      }
+    }
+    return null;
+  }
+
+  async function render() {
+    if (guarding) return;
+
+    // Leave guard: the current view may veto navigation
+    if (leaveGuard && location.hash !== currentHash) {
+      const target = location.hash;
+      const verdict = leaveGuard();
+      if (verdict !== true) {
+        history.replaceState(null, "", urlFor(currentHash)); // put the URL back while we ask
+        guarding = true;
+        let ok = false;
+        try { ok = await verdict; } finally { guarding = false; }
+        if (!ok) return;
+        leaveGuard = null;
+        location.hash = target; // triggers hashchange → render
+        return;
+      }
+    }
+
+    leaveGuard = null;
+
+    // Global guard (e.g. authentication) may redirect without adding a history entry
+    const { path, query } = parse();
+    const found = match(path);
+    const redirect = beforeEach ? beforeEach(found ? found.route : null, { path, query, fullPath: location.hash.slice(1) || "/" }) : null;
+    if (redirect) {
+      history.replaceState(null, "", urlFor("#" + redirect));
+      return render();
+    }
+
+    currentHash = location.hash || "#/";
+    if (typeof cleanup === "function") cleanup();
+    cleanup = null;
+
+    const ctx = { params: found ? found.params : {}, query, path, route: found ? found.route : null };
+
+    outlet.innerHTML = "";
+    cleanup = (found ? found.route.view : notFound)(outlet, ctx);
+    document.title = `${found ? found.route.title : "Page not found"} · TaskFlow`;
+    onRoute?.(ctx);
+
+    // Entry animation + focus management for screen readers
+    outlet.classList.remove("enter");
+    void outlet.offsetWidth;
+    outlet.classList.add("enter");
+    if (!outlet.contains(document.activeElement)) outlet.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+
+  window.addEventListener("hashchange", render);
+
+  return {
+    start: render,
+    refresh: render,
+    navigate(path, { force = false } = {}) {
+      if (force) leaveGuard = null;
+      if (location.hash === "#" + path) render();
+      else location.hash = path;
+    },
+    setLeaveGuard(fn) { leaveGuard = fn; },
+    /** Ask the current view's leave guard, if any. Resolves true when it's OK to leave. */
+    async confirmLeave() { return leaveGuard ? !!(await leaveGuard()) : true; },
+    /** Update ?query in the address bar without re-rendering the view. */
+    replaceQuery(params) {
+      const { path } = parse();
+      const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
+      const url = `#${path}${qs ? "?" + qs : ""}`;
+      history.replaceState(null, "", urlFor(url));
+      currentHash = url;
+    },
+    get path() { return parse().path; },
+  };
+}
+
+</script>
+  <script>
+/* ===== forms.js ===== */
+/* ==========================================================
+   FORMS
+   createForm(): declarative validation, errors shown once a
+   field is changed and on submit, live re-validation, dirty
+   tracking (for router leave guards), Ctrl+Enter to submit.
+   createTagInput(): a chip-style tag field backed by a hidden
+   input, so it plugs into createForm like any other field.
+   ========================================================== */
+
+const rules = {
+  required: (msg = "This field is required.") => (v) => (String(v ?? "").trim() ? null : msg),
+  minLength: (n) => (v) => (!v || String(v).trim().length >= n ? null : `Must be at least ${n} characters.`),
+  maxLength: (n) => (v) => (String(v ?? "").length <= n ? null : `Must be ${n} characters or fewer.`),
+  email: () => (v) => (!v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? null : "Enter a valid email address, like name@example.com."),
+  oneOf: (list, msg = "Choose one of the options.") => (v) => (list.includes(v) ? null : msg),
+  notPast: () => (v) => (!v || daysUntil(v) >= 0 ? null : "The due date can't be in the past."),
+  password: () => (v) => {
+    if (!v) return "Choose a password.";
+    if (v.length < 8) return "Use at least 8 characters.";
+    if (!/[a-z]/i.test(v) || !/\d/.test(v)) return "Include at least one letter and one number.";
+    return null;
+  },
+  /** Cross-field rule: value must equal another field's value. */
+  matches: (field, msg = "Passwords don't match.") => (v, values) => (!v || v === values[field] ? null : msg),
+  tags: ({ max = 5, maxLen = 20 } = {}) => (v) => {
+    const tags = v ? v.split(",") : [];
+    if (tags.length > max) return `You can add up to ${max} tags.`;
+    if (tags.some((t) => t.length > maxLen)) return `Each tag must be ${maxLen} characters or fewer.`;
+    return null;
+  },
+};
+
+/** 1 (weak) – 4 (strong) score for the password meter. */
+function passwordStrength(pw) {
+  if (!pw) return { score: 0, label: "" };
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (pw.length >= 12) score++;
+  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
+  if (/\d/.test(pw) && /[^a-z0-9]/i.test(pw)) score++;
+  if (pw.length < 8) score = 1;
+  score = Math.min(4, Math.max(1, score));
+  return { score, label: ["", "Weak", "Fair", "Good", "Strong"][score] };
+}
+
+function readValues(formEl) {
+  const out = {};
+  for (const el of formEl.elements) {
+    if (!el.name || el.disabled) continue;
+    if (el.type === "radio") { if (el.checked) out[el.name] = el.value; else if (!(el.name in out)) out[el.name] = ""; }
+    else if (el.type === "checkbox") out[el.name] = el.checked;
+    else out[el.name] = el.value;
+  }
+  return out;
+}
+
+function writeValues(formEl, values) {
+  for (const [name, val] of Object.entries(values)) {
+    const el = formEl.elements.namedItem(name);
+    if (!el) continue;
+    if (el instanceof RadioNodeList) el.value = val ?? "";
+    else if (el.type === "checkbox") el.checked = !!val;
+    else el.value = Array.isArray(val) ? val.join(",") : val ?? "";
+  }
+}
+
+function createForm(formEl, { initial = {}, validators = {}, dependents = {}, onSubmit, onChange }) {
+  const touched = new Set();
+  let submitted = false;
+
+  writeValues(formEl, initial);
+  let snapshot = readValues(formEl);
+
+  const field = (name) => formEl.elements.namedItem(name);
+  const focusable = (name) => formEl.querySelector(`[data-focus-for="${name}"]`) || (field(name) instanceof RadioNodeList ? field(name)[0] : field(name));
+
+  function setError(name, error) {
+    const el = field(name);
+    const targets = el instanceof RadioNodeList ? [...el] : el ? [el] : [];
+    targets.forEach((t) => t.setAttribute("aria-invalid", error ? "true" : "false"));
+    formEl.querySelector(`[data-field="${name}"]`)?.classList.toggle("has-error", !!error);
+    const slot = formEl.querySelector(`[data-error-for="${name}"]`);
+    if (slot) {
+      slot.textContent = error || "";
+      if (!slot.id) slot.id = `err-${formEl.id || "f"}-${name}`;
+      targets.forEach((t) => t.setAttribute("aria-describedby", slot.id));
+    }
+  }
+
+  function validateField(name, values = readValues(formEl)) {
+    let error = null;
+    for (const fn of validators[name] || []) { error = fn(values[name], values); if (error) break; }
+    setError(name, error);
+    return error;
+  }
+
+  function validateAll() {
+    const values = readValues(formEl);
+    let firstBad = null;
+    for (const name of Object.keys(validators)) {
+      if (validateField(name, values) && !firstBad) firstBad = name;
+    }
+    return firstBad;
+  }
+
+  function updateCounters() {
+    formEl.querySelectorAll("[data-count-for]").forEach((c) => {
+      const el = field(c.dataset.countFor);
+      if (!el || !(el.maxLength > 0)) return;
+      c.textContent = `${el.value.length}/${el.maxLength}`;
+      c.classList.toggle("near", el.value.length >= el.maxLength * 0.9);
+    });
+  }
+
+  // Validate a field on blur only once the user actually changed it (no nagging on tab-through)
+  const onBlur = (e) => {
+    const name = e.target.name;
+    if (!name || !validators[name]) return;
+    if (submitted || readValues(formEl)[name] !== snapshot[name]) { touched.add(name); validateField(name); }
+  };
+  const onInput = (e) => {
+    const name = e.target.name;
+    if (!name) return;
+    if (validators[name] && (touched.has(name) || submitted)) validateField(name);
+    // Re-check fields that depend on this one (e.g. "confirm password" when the password changes)
+    (dependents[name] || []).forEach((d) => { if (touched.has(d) || submitted) validateField(d); });
+    updateCounters();
+    onChange?.(readValues(formEl), name);
+  };
+  const onKey = (e) => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); formEl.requestSubmit(); }
+  };
+  const onSubmitEvt = async (e) => {
+    e.preventDefault();
+    submitted = true;
+    const bad = validateAll();
+    if (bad) { focusable(bad)?.focus(); return; }
+    const btn = formEl.querySelector('[type="submit"]');
+    if (btn) { btn.disabled = true; btn.classList.add("is-loading"); }
+    try { await onSubmit(readValues(formEl)); }
+    finally { if (btn) { btn.disabled = false; btn.classList.remove("is-loading"); } }
+  };
+
+  formEl.noValidate = true;
+  formEl.addEventListener("focusout", onBlur);
+  formEl.addEventListener("input", onInput);
+  formEl.addEventListener("change", onInput);
+  formEl.addEventListener("keydown", onKey);
+  formEl.addEventListener("submit", onSubmitEvt);
+  updateCounters();
+
+  return {
+    values: () => readValues(formEl),
+    isDirty: () => JSON.stringify(readValues(formEl)) !== JSON.stringify(snapshot),
+    setError,
+    /** Mark current (or given) values as the clean baseline and clear errors. */
+    reset(values) {
+      if (values) writeValues(formEl, values);
+      snapshot = readValues(formEl);
+      submitted = false;
+      touched.clear();
+      Object.keys(validators).forEach((n) => setError(n, null));
+      updateCounters();
+    },
+    destroy() {
+      formEl.removeEventListener("focusout", onBlur);
+      formEl.removeEventListener("input", onInput);
+      formEl.removeEventListener("change", onInput);
+      formEl.removeEventListener("keydown", onKey);
+      formEl.removeEventListener("submit", onSubmitEvt);
+    },
+  };
+}
+
+/**
+ * Chip-style tag editor. Markup:
+ * <div class="tag-input"><span class="chips"></span><input class="chip-input"><input type="hidden" name="tags"></div>
+ */
+function createTagInput(wrap, { max = 5, maxLen = 20, onError } = {}) {
+  const hidden = wrap.querySelector('input[type="hidden"]');
+  const input = wrap.querySelector(".chip-input");
+  const chips = wrap.querySelector(".chips");
+  const get = () => (hidden.value ? hidden.value.split(",") : []);
+
+  function set(tags) {
+    hidden.value = tags.join(",");
+    render();
+    hidden.dispatchEvent(new Event("input", { bubbles: true })); // lets the form validate + update previews
+  }
+  function render() {
+    const tags = get();
+    chips.innerHTML = tags.map((t) =>
+      `<span class="chip">#${esc(t)}<button type="button" data-remove="${esc(t)}" aria-label="Remove tag ${esc(t)}">${icon("x", 12)}</button></span>`).join("");
+    input.placeholder = tags.length ? (tags.length < max ? "Add another…" : "") : "Type a tag and press Enter";
+  }
+  function add(raw) {
+    const tag = raw.trim().toLowerCase().replace(/^#/, "").replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
+    input.value = "";
+    if (!tag) return;
+    const tags = get();
+    if (tags.includes(tag)) return onError?.(`“${tag}” is already added.`);
+    if (tags.length >= max) return onError?.(`You can add up to ${max} tags.`);
+    if (tag.length > maxLen) return onError?.(`Each tag must be ${maxLen} characters or fewer.`);
+    onError?.(null);
+    set([...tags, tag]);
+  }
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(input.value); }
+    else if (e.key === "Backspace" && !input.value && get().length) set(get().slice(0, -1));
+  });
+  input.addEventListener("input", (e) => {
+    // Picking a datalist suggestion adds it straight away
+    if (e.inputType === "insertReplacementText" || e.inputType === undefined) add(input.value);
+  });
+  input.addEventListener("blur", () => { if (input.value.trim()) add(input.value); });
+  wrap.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-remove]");
+    if (btn) { set(get().filter((t) => t !== btn.dataset.remove)); onError?.(null); input.focus(); }
+    else if (e.target === wrap || e.target === chips) input.focus();
+  });
+  render();
+}
+
+</script>
+  <script>
+/* ===== ui.js ===== */
+/* ==========================================================
+   UI PRIMITIVES: toasts (with undo) and a confirm dialog
+   ========================================================== */
+
+function toast(message, { type = "info", action, onAction, duration } = {}) {
+  const host = document.getElementById("toasts");
+  const el = document.createElement("div");
+  el.className = `toast toast-${type}`;
+  el.setAttribute("role", type === "error" ? "alert" : "status");
+  el.innerHTML = `
+    <span class="toast-icon">${icon(type === "error" ? "alert" : type === "success" ? "check" : "info", 16)}</span>
+    <span class="toast-msg">${esc(message)}</span>
+    ${action ? `<button type="button" class="toast-action">${esc(action)}</button>` : ""}
+    <button type="button" class="toast-close" aria-label="Dismiss">${icon("x", 14)}</button>`;
+  host.appendChild(el);
+  while (host.children.length > 3) host.firstElementChild.remove();
+  requestAnimationFrame(() => el.classList.add("show"));
+
+  const close = () => { el.classList.remove("show"); setTimeout(() => el.remove(), 250); };
+  let timer = setTimeout(close, duration ?? (action ? 6000 : 3200));
+  el.addEventListener("mouseenter", () => clearTimeout(timer));
+  el.addEventListener("mouseleave", () => { timer = setTimeout(close, 2000); });
+  el.querySelector(".toast-action")?.addEventListener("click", () => { clearTimeout(timer); onAction?.(); close(); });
+  el.querySelector(".toast-close").addEventListener("click", () => { clearTimeout(timer); close(); });
+}
+
+/** Promise-based replacement for window.confirm(). Resolves true/false. */
+function confirmDialog({ title, message, confirmText = "Confirm", cancelText = "Cancel", danger = false }) {
+  const dlg = document.getElementById("dialog");
+  if (dlg.open) dlg.close();
+  dlg.innerHTML = `
+    <form method="dialog" class="dialog-body">
+      <div class="dialog-icon ${danger ? "danger" : ""}">${icon(danger ? "alert" : "info", 22)}</div>
+      <div>
+        <h2 id="dialog-title">${esc(title)}</h2>
+        <p>${esc(message)}</p>
+      </div>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn btn-ghost">${esc(cancelText)}</button>
+        <button value="ok" class="btn ${danger ? "btn-danger" : "btn-primary"}">${esc(confirmText)}</button>
+      </div>
+    </form>`;
+  dlg.showModal();
+  dlg.querySelector(danger ? '[value="cancel"]' : '[value="ok"]').focus();
+  return new Promise((resolve) => {
+    let settled = false;
+    // Escape / backdrop. A late close event from a previous dialog arrives while this one is open: ignore it.
+    const onClose = () => { if (!dlg.open) finish(false); };
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      dlg.removeEventListener("close", onClose);
+      if (dlg.open) dlg.close();
+      resolve(value);
+    };
+    dlg.querySelector('[value="ok"]').addEventListener("click", (e) => { e.preventDefault(); finish(true); });
+    dlg.querySelector('[value="cancel"]').addEventListener("click", (e) => { e.preventDefault(); finish(false); });
+    dlg.addEventListener("close", onClose);
+  });
+}
+
+// Click on the dim backdrop closes the dialog
+document.getElementById("dialog").addEventListener("click", (e) => {
+  if (e.target === e.currentTarget) e.currentTarget.close();
+});
+
+</script>
+  <script>
+/* ===== app.js ===== */
+/* ==========================================================
+   APP: views that connect the store, the router and the forms
+   ========================================================== */
+
+const outlet = document.getElementById("app");
+const ui = { focusSearch: false };
+
+const PRIORITIES = { high: "High", medium: "Medium", low: "Low" };
+const FILTERS = [["all", "All"], ["active", "Active"], ["today", "Due today"], ["overdue", "Overdue"], ["done", "Completed"]];
+const SORTS = [["smart", "Smart order"], ["due", "Due date"], ["priority", "Priority"], ["created", "Newest first"], ["title", "Title A–Z"]];
+const COLORS = [["#4f46e5", "Indigo"], ["#2563eb", "Blue"], ["#0891b2", "Teal"], ["#059669", "Emerald"], ["#e11d48", "Rose"], ["#7c3aed", "Violet"]];
+
+/** Replace an element's HTML but keep keyboard focus on the "same" control. */
+function patch(el, html) {
+  const key = document.activeElement?.dataset?.focusKey;
+  el.innerHTML = html;
+  if (key) el.querySelector(`[data-focus-key="${key}"]`)?.focus();
+}
+
+/* ---------- Shared pieces ---------- */
+
+const priorityBadge = (p) => `<span class="prio prio-${p}"><i class="dot"></i>${PRIORITIES[p]}</span>`;
+
+function dueBadge(t) {
+  const s = dueStatus(t);
+  if (s === "none") return "";
+  const label = { overdue: `Overdue · ${fmtDate(t.due)}`, today: "Due today", tomorrow: "Tomorrow" }[s] || fmtDate(t.due);
+  return `<span class="badge due-${s}">${icon(s === "overdue" ? "alert" : "calendar", 13)}${label}</span>`;
+}
+
+function taskItem(t, { q = "", preview = false } = {}) {
+  const subDone = t.subtasks.filter((s) => s.done).length;
+  const meta = [
+    priorityBadge(t.priority),
+    dueBadge(t),
+    t.subtasks.length ? `<span class="badge">${icon("list", 13)}${subDone}/${t.subtasks.length}</span>` : "",
+    ...t.tags.map((tag) => `<span class="tag">#${highlight(tag, q)}</span>`),
+  ].join("");
+  const label = `${t.done ? "Mark as active" : "Mark as complete"}: ${esc(t.title)}`;
+  return `
+    <li class="task ${t.done ? "is-done" : ""} ${dueStatus(t) === "overdue" ? "is-overdue" : ""}">
+      ${preview
+        ? `<span class="check" aria-hidden="true" data-pressed="${t.done}">${icon("check", 13)}</span>`
+        : `<button type="button" class="check" data-toggle="${t.id}" data-focus-key="toggle-${t.id}" aria-pressed="${t.done}" aria-label="${label}">${icon("check", 13)}</button>`}
+      ${preview ? `<div class="task-body">` : `<a class="task-body" href="#/tasks/${t.id}">`}
+        <span class="task-title">${highlight(t.title, q)}</span>
+        <span class="task-meta">${meta}</span>
+      ${preview ? `</div>` : `</a>`}
+      ${preview ? "" : `
+      <div class="task-actions">
+        <a class="icon-btn" href="#/tasks/${t.id}/edit" title="Edit" aria-label="Edit ${esc(t.title)}">${icon("edit", 16)}</a>
+        <button type="button" class="icon-btn icon-btn-danger" data-delete="${t.id}" title="Delete" aria-label="Delete ${esc(t.title)}">${icon("trash", 16)}</button>
+      </div>`}
+    </li>`;
+}
+
+const emptyState = (ic, title, text, action = "") => `
+  <div class="empty">
+    <div class="empty-icon">${icon(ic, 26)}</div>
+    <h3>${title}</h3>
+    <p>${text}</p>
+    ${action}
+  </div>`;
+
+function deleteTask(id, { after } = {}) {
+  const t = selectors.taskById(store.getState(), id);
+  if (!t) return;
+  store.dispatch({ type: "TASK_DELETE", id });
+  if (after) router.navigate(after);
+  toast(`Deleted “${t.title}”`, { action: "Undo", onAction: () => store.dispatch({ type: "TASKS_RESTORE", tasks: [t] }) });
+}
+
+// Delegated handlers for checkboxes and delete buttons in any view
+outlet.addEventListener("click", (e) => {
+  const toggle = e.target.closest("[data-toggle]");
+  if (toggle) {
+    const id = toggle.dataset.toggle;
+    store.dispatch({ type: "TASK_TOGGLE", id });
+    const t = selectors.taskById(store.getState(), id);
+    if (t?.done) toast(`Completed “${t.title}”`, { type: "success", action: "Undo", onAction: () => store.dispatch({ type: "TASK_TOGGLE", id }) });
+    return;
+  }
+  const del = e.target.closest("[data-delete]");
+  if (del) deleteTask(del.dataset.delete, { after: del.dataset.after });
+});
+
+/* ======================= DASHBOARD ======================= */
+
+function DashboardView(root) {
+  const statCard = (kind, ic, value, label, href) => `
+    <a class="stat stat-${kind}" href="${href}">
+      <span class="stat-icon">${icon(ic, 18)}</span>
+      <span class="stat-value">${value}</span>
+      <span class="stat-label">${label}</span>
+    </a>`;
+
+  const summary = (s) => {
+    if (!s.total) return "Let's add your first task.";
+    if (!s.active) return "Everything is done. Nice work!";
+    const parts = [`You have ${plural(s.active, "active task")}`];
+    if (s.today) parts.push(`${s.today} due today`);
+    if (s.overdue) parts.push(`${s.overdue} overdue`);
+    return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}.` : parts[0] + ".";
+  };
+
+  const render = (state) => {
+    const s = selectors.stats(state);
+    const upNext = selectors.upNext(state, 5);
+    const recent = selectors.recentlyDone(state, 4);
+    const pc = selectors.priorityCounts(state);
+    const maxP = Math.max(1, ...Object.values(pc));
+    const C = 2 * Math.PI * 52;
+
+    patch(root, `
+      <header class="page-head">
+        <div>
+          <p class="eyebrow">${longDate()}</p>
+          <h1>${greeting()}, ${esc(state.user.name.split(" ")[0])}</h1>
+          <p class="sub">${summary(s)}</p>
+        </div>
+        <a class="btn btn-primary" href="#/tasks/new">${icon("plus")}New task</a>
+      </header>
+
+      <section class="stat-grid" aria-label="Summary">
+        ${statCard("active", "list", s.active, "Active", "#/tasks?filter=active")}
+        ${statCard("today", "clock", s.today, "Due today", "#/tasks?filter=today")}
+        ${statCard("overdue", "alert", s.overdue, "Overdue", "#/tasks?filter=overdue")}
+        ${statCard("done", "check", s.done, "Completed", "#/tasks?filter=done")}
+      </section>
+
+      <section class="dash-grid">
+        <div class="card">
+          <div class="card-head"><h2>Up next</h2><a href="#/tasks?filter=active" class="link">View all</a></div>
+          ${upNext.length
+            ? `<ul class="task-list flush">${upNext.map((t) => taskItem(t)).join("")}</ul>`
+            : emptyState("check", "All caught up", "No active tasks right now.", `<a class="btn btn-ghost" href="#/tasks/new">${icon("plus")}Add a task</a>`)}
+        </div>
+
+        <div class="stack">
+          <div class="card progress-card">
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" class="ring-track"/>
+                <circle cx="60" cy="60" r="52" class="ring-fill" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - s.pct / 100)}"/>
+              </svg>
+              <div class="ring-label"><strong>${s.pct}%</strong></div>
+            </div>
+            <div>
+              <h2>Overall progress</h2>
+              <p class="muted">${s.done} of ${plural(s.total, "task")} completed</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Active by priority</h2></div>
+            <ul class="bars">
+              ${["high", "medium", "low"].map((p) => `
+                <li>
+                  <span class="bar-label">${priorityBadge(p)}</span>
+                  <span class="bar"><span class="bar-fill bar-${p}" style="width:${(pc[p] / maxP) * 100}%"></span></span>
+                  <span class="bar-val">${pc[p]}</span>
+                </li>`).join("")}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Recently completed</h2><a href="#/tasks?filter=done" class="link">View all</a></div>
+        ${recent.length
+          ? `<ul class="activity">${recent.map((t) => `
+              <li>
+                <span class="activity-dot">${icon("check", 12)}</span>
+                <a href="#/tasks/${t.id}">${esc(t.title)}</a>
+                <span class="muted small">${relTime(t.completedAt)}</span>
+              </li>`).join("")}</ul>`
+          : `<p class="muted">Completed tasks will show up here.</p>`}
+      </section>`);
+  };
+
+  render(store.getState());
+  return store.subscribe(render);
+}
+
+/* ======================= TASK LIST ======================= */
+
+function TasksView(root, { query }) {
+  // URL → store: links like #/tasks?filter=overdue&tag=work set the view
+  if (["filter", "tag", "q"].some((k) => k in query)) {
+    store.dispatch({ type: "VIEW_SET", changes: {
+      filter: FILTER_KEYS.includes(query.filter) ? query.filter : "all",
+      tag: query.tag || "",
+      search: query.q || "",
+    } });
+  }
+  const view = store.getState().view;
+
+  root.innerHTML = `
+    <header class="page-head">
+      <div>
+        <h1>Tasks</h1>
+        <p class="sub" id="list-sub"></p>
+      </div>
+      <div class="head-actions">
+        <button type="button" class="btn btn-ghost" id="clear-done">${icon("trash", 16)}Clear completed</button>
+        <a class="btn btn-primary" href="#/tasks/new">${icon("plus")}New task</a>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <label class="search">
+        ${icon("search", 17)}
+        <input id="search" type="search" placeholder="Search titles, notes and tags…" aria-label="Search tasks" autocomplete="off" />
+        <kbd>/</kbd>
+      </label>
+      <label class="select">
+        <span class="sr-only">Sort by</span>
+        <select id="sort">${SORTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>
+      </label>
+    </div>
+
+    <div class="segmented scroll-x" id="filters" role="tablist" aria-label="Filter tasks"></div>
+    <div class="tag-row" id="tag-row"></div>
+    <div id="list"></div>`;
+
+  const $ = (id) => root.querySelector("#" + id);
+  const els = { sub: $("list-sub"), clear: $("clear-done"), search: $("search"), sort: $("sort"), filters: $("filters"), tags: $("tag-row"), list: $("list") };
+  els.search.value = view.search;
+  els.sort.value = view.sort;
+
+  const setView = (changes) => {
+    store.dispatch({ type: "VIEW_SET", changes });
+    const v = store.getState().view;
+    router.replaceQuery({ filter: v.filter !== "all" ? v.filter : "", tag: v.tag, q: v.search.trim() });
+  };
+
+  function emptyFor(state) {
+    const v = state.view;
+    if (!state.tasks.length)
+      return emptyState("inbox", "No tasks yet", "Create your first task to get started.", `<a class="btn btn-primary" href="#/tasks/new">${icon("plus")}Create a task</a>`);
+    if (v.search.trim() || v.tag)
+      return emptyState("search", "No matching tasks", "Try a different search or clear the filters.", `<button type="button" class="btn btn-ghost" data-clear-filters>Clear filters</button>`);
+    const msgs = {
+      active: ["check", "Nothing active", "Every task is completed."],
+      today: ["clock", "Nothing due today", "Enjoy the free time."],
+      overdue: ["check", "Nothing overdue", "You're on top of things."],
+      done: ["inbox", "No completed tasks", "Tick a task off and it will appear here."],
+    };
+    const [ic, title, text] = msgs[v.filter] || ["inbox", "No tasks", ""];
+    return emptyState(ic, title, text);
+  }
+
+  const update = (state) => {
+    const v = state.view;
+    const list = selectors.visibleTasks(state);
+    const counts = selectors.filterCounts(state);
+    const tags = selectors.allTags(state);
+    const q = v.search.trim();
+
+    els.sub.textContent = `Showing ${plural(list.length, "task")}` + (v.tag ? ` tagged #${v.tag}` : "") + (q ? ` matching “${q}”` : "");
+    els.clear.disabled = !counts.done;
+    if (document.activeElement !== els.search && els.search.value !== v.search) els.search.value = v.search;
+
+    patch(els.filters, FILTERS.map(([k, l]) => `
+      <button type="button" role="tab" class="seg-btn ${v.filter === k ? "active" : ""}" aria-selected="${v.filter === k}" data-filter="${k}" data-focus-key="filter-${k}">
+        ${l}<span class="count">${counts[k]}</span>
+      </button>`).join(""));
+
+    els.tags.hidden = !tags.length;
+    patch(els.tags, `<span class="tag-row-label">${icon("tag", 14)}</span>` +
+      [`<button type="button" class="tag-chip ${!v.tag ? "active" : ""}" data-tag="" data-focus-key="tag-">All tags</button>`,
+       ...tags.map(({ tag, count }) => `<button type="button" class="tag-chip ${v.tag === tag ? "active" : ""}" data-tag="${esc(tag)}" data-focus-key="tag-${esc(tag)}" aria-pressed="${v.tag === tag}">#${esc(tag)} <span>${count}</span></button>`)].join(""));
+
+    patch(els.list, list.length ? `<ul class="task-list">${list.map((t) => taskItem(t, { q })).join("")}</ul>` : emptyFor(state));
+  };
+
+  const onSearch = debounce(() => setView({ search: els.search.value }), 120);
+  els.search.addEventListener("input", onSearch);
+  els.search.addEventListener("keydown", (e) => { if (e.key === "Escape" && els.search.value) { els.search.value = ""; setView({ search: "" }); } });
+  els.sort.addEventListener("change", () => setView({ sort: els.sort.value }));
+  els.clear.addEventListener("click", () => {
+    const done = store.getState().tasks.filter((t) => t.done);
+    store.dispatch({ type: "TASKS_CLEAR_DONE" });
+    toast(`Cleared ${plural(done.length, "completed task")}`, { action: "Undo", onAction: () => store.dispatch({ type: "TASKS_RESTORE", tasks: done }) });
+  });
+  root.addEventListener("click", (e) => {
+    const f = e.target.closest("[data-filter]");
+    if (f) return setView({ filter: f.dataset.filter });
+    const tg = e.target.closest("[data-tag]");
+    if (tg) return setView({ tag: tg.dataset.tag });
+    if (e.target.closest("[data-clear-filters]")) { els.search.value = ""; setView({ search: "", tag: "", filter: "all" }); }
+  });
+
+  update(store.getState());
+  if (ui.focusSearch) { ui.focusSearch = false; els.search.focus(); }
+  return store.subscribe(update);
+}
+
+/* ======================= TASK DETAIL ======================= */
+
+function TaskDetailView(root, { params }) {
+  // The add-subtask form is built once and re-attached on every render, so typing is never lost
+  const subForm = document.createElement("form");
+  subForm.id = "subtask-form";
+  subForm.className = "subtask-form";
+  subForm.innerHTML = `
+    <div class="field" data-field="text">
+      <div class="input-row">
+        <input name="text" maxlength="80" placeholder="Add a subtask…" aria-label="New subtask" autocomplete="off" />
+        <button type="submit" class="btn btn-ghost">${icon("plus", 16)}Add</button>
+      </div>
+      <small class="error" data-error-for="text"></small>
+    </div>`;
+  const form = createForm(subForm, {
+    validators: { text: [rules.required("Type a subtask first."), rules.maxLength(80)] },
+    onSubmit(v) {
+      store.dispatch({ type: "SUBTASK_ADD", taskId: params.id, subtask: { id: uid("s"), text: v.text.trim(), done: false } });
+      form.reset({ text: "" });
+      subForm.elements.text.focus();
+    },
+  });
+
+  let seen = false;
+  const render = (state) => {
+    const t = selectors.taskById(state, params.id);
+    if (!t) { if (!seen) NotFoundView(root); return; } // if it was just deleted, we're navigating away
+    seen = true;
+    const hadFocus = subForm.contains(document.activeElement);
+    const subDone = t.subtasks.filter((s) => s.done).length;
+    const status = t.done ? `<span class="badge status-done">${icon("check", 13)}Completed</span>` : `<span class="badge status-active">${icon("clock", 13)}In progress</span>`;
+
+    patch(root, `
+      <a href="#/tasks" class="back">${icon("arrowLeft", 16)}All tasks</a>
+
+      <header class="detail-head ${t.done ? "is-done" : ""}">
+        <button type="button" class="check check-lg" data-toggle="${t.id}" data-focus-key="toggle-head" aria-pressed="${t.done}" aria-label="${t.done ? "Mark as active" : "Mark as complete"}">${icon("check", 18)}</button>
+        <div class="detail-title">
+          <h1>${esc(t.title)}</h1>
+          <div class="task-meta">${status}${priorityBadge(t.priority)}${dueBadge(t)}</div>
+        </div>
+        <div class="head-actions">
+          <a class="btn btn-ghost" href="#/tasks/${t.id}/edit">${icon("edit", 16)}Edit</a>
+          <button type="button" class="btn btn-ghost btn-ghost-danger" data-delete="${t.id}" data-after="/tasks">${icon("trash", 16)}Delete</button>
+        </div>
+      </header>
+
+      <div class="detail-grid">
+        <div class="stack">
+          <section class="card">
+            <div class="card-head"><h2>Notes</h2></div>
+            ${t.description ? `<p class="desc">${esc(t.description)}</p>` : `<p class="muted">No notes yet. <a href="#/tasks/${t.id}/edit">Add some</a>.</p>`}
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>Subtasks</h2>
+              ${t.subtasks.length ? `<span class="muted small">${subDone} of ${t.subtasks.length} done</span>` : ""}
+            </div>
+            ${t.subtasks.length ? `
+              <div class="progress" aria-hidden="true"><span style="width:${(subDone / t.subtasks.length) * 100}%"></span></div>
+              <ul class="subtasks">
+                ${t.subtasks.map((s) => `
+                  <li class="subtask ${s.done ? "is-done" : ""}">
+                    <button type="button" class="check check-sm" data-subtoggle="${s.id}" data-focus-key="sub-${s.id}" aria-pressed="${s.done}" aria-label="${s.done ? "Uncheck" : "Check"} ${esc(s.text)}">${icon("check", 11)}</button>
+                    <span>${esc(s.text)}</span>
+                    <button type="button" class="icon-btn icon-btn-danger" data-subdelete="${s.id}" aria-label="Delete subtask ${esc(s.text)}">${icon("x", 14)}</button>
+                  </li>`).join("")}
+              </ul>` : `<p class="muted">Break this task into smaller steps.</p>`}
+            <div id="subform-slot"></div>
+          </section>
+        </div>
+
+        <aside class="card meta-card">
+          <dl>
+            <div><dt>Priority</dt><dd>${priorityBadge(t.priority)}</dd></div>
+            <div><dt>Due date</dt><dd>${t.due ? `${fmtDate(t.due)} ${dueStatus(t) === "overdue" ? '<span class="text-danger">(overdue)</span>' : ""}` : '<span class="muted">None</span>'}</dd></div>
+            <div><dt>Tags</dt><dd>${t.tags.length ? t.tags.map((tag) => `<a class="tag" href="#/tasks?tag=${encodeURIComponent(tag)}">#${esc(tag)}</a>`).join(" ") : '<span class="muted">None</span>'}</dd></div>
+            <div><dt>Created</dt><dd>${relTime(t.createdAt)}</dd></div>
+            ${t.done ? `<div><dt>Completed</dt><dd>${relTime(t.completedAt)}</dd></div>` : ""}
+          </dl>
+          <button type="button" class="btn ${t.done ? "btn-ghost" : "btn-primary"} btn-block" data-toggle="${t.id}" data-focus-key="toggle-side">
+            ${icon(t.done ? "refresh" : "check", 16)}${t.done ? "Reopen task" : "Mark complete"}
+          </button>
+        </aside>
+      </div>`);
+
+    root.querySelector("#subform-slot").replaceWith(subForm);
+    if (hadFocus) subForm.elements.text.focus();
+  };
+
+  const onClick = (e) => {
+    const tg = e.target.closest("[data-subtoggle]");
+    if (tg) return store.dispatch({ type: "SUBTASK_TOGGLE", taskId: params.id, id: tg.dataset.subtoggle });
+    const del = e.target.closest("[data-subdelete]");
+    if (del) store.dispatch({ type: "SUBTASK_DELETE", taskId: params.id, id: del.dataset.subdelete });
+  };
+  root.addEventListener("click", onClick);
+
+  render(store.getState());
+  const unsub = store.subscribe(render);
+  return () => { unsub(); form.destroy(); root.removeEventListener("click", onClick); };
+}
+
+/* ======================= CREATE / EDIT FORM ======================= */
+
+function TaskFormView(root, { params }) {
+  const editing = !!params.id;
+  const state = store.getState();
+  const existing = editing ? selectors.taskById(state, params.id) : null;
+  if (editing && !existing) return NotFoundView(root);
+  const back = editing ? `#/tasks/${params.id}` : "#/tasks";
+
+  root.innerHTML = `
+    <a href="${back}" class="back">${icon("arrowLeft", 16)}${editing ? "Back to task" : "All tasks"}</a>
+    <header class="page-head">
+      <div>
+        <h1>${editing ? "Edit task" : "Create a task"}</h1>
+        <p class="sub">Fields marked <span class="req">*</span> are required.</p>
+      </div>
+    </header>
+
+    <div class="form-layout">
+      <form class="card form" id="task-form">
+        <div class="field" data-field="title">
+          <label for="f-title">Title <span class="req">*</span></label>
+          <input id="f-title" name="title" maxlength="80" autocomplete="off" placeholder="e.g. Prepare the sprint demo" />
+          <div class="field-foot"><small class="error" data-error-for="title"></small><small class="counter" data-count-for="title"></small></div>
+        </div>
+
+        <div class="field" data-field="description">
+          <label for="f-desc">Notes</label>
+          <textarea id="f-desc" name="description" rows="4" maxlength="500" placeholder="Add details, links or context…"></textarea>
+          <div class="field-foot"><small class="error" data-error-for="description"></small><small class="counter" data-count-for="description"></small></div>
+        </div>
+
+        <div class="field" data-field="priority">
+          <span class="label" id="prio-label">Priority <span class="req">*</span></span>
+          <div class="segmented prio-picker" role="radiogroup" aria-labelledby="prio-label">
+            ${["low", "medium", "high"].map((p) => `
+              <label class="seg-radio prio-${p}"><input type="radio" name="priority" value="${p}" /><span><i class="dot"></i>${PRIORITIES[p]}</span></label>`).join("")}
+          </div>
+          <small class="error" data-error-for="priority"></small>
+        </div>
+
+        <div class="field" data-field="due">
+          <label for="f-due">Due date</label>
+          <div class="date-row">
+            <input type="date" id="f-due" name="due" />
+            <div class="quick-dates">
+              <button type="button" class="chip-btn" data-due="0">Today</button>
+              <button type="button" class="chip-btn" data-due="1">Tomorrow</button>
+              <button type="button" class="chip-btn" data-due="7">Next week</button>
+              <button type="button" class="chip-btn" data-due="">Clear</button>
+            </div>
+          </div>
+          <small class="error" data-error-for="due"></small>
+        </div>
+
+        <div class="field" data-field="tags">
+          <label for="f-tags">Tags</label>
+          <div class="tag-input">
+            <span class="chips"></span>
+            <input id="f-tags" class="chip-input" data-focus-for="tags" list="tag-suggestions" autocomplete="off" />
+            <input type="hidden" name="tags" />
+          </div>
+          <datalist id="tag-suggestions">${selectors.allTags(state).map(({ tag }) => `<option value="${esc(tag)}">`).join("")}</datalist>
+          <div class="field-foot"><small class="error" data-error-for="tags"></small><small class="hint">Press Enter or comma to add · up to 5</small></div>
+        </div>
+
+        ${editing ? `<label class="switch"><input type="checkbox" name="done" /><span class="track"></span>Mark as completed</label>` : ""}
+
+        <div class="form-actions">
+          <a class="btn btn-ghost" href="${back}">Cancel</a>
+          <button type="submit" class="btn btn-primary">${icon("check", 16)}${editing ? "Save changes" : "Create task"}</button>
+        </div>
+      </form>
+
+      <aside class="preview">
+        <p class="eyebrow">Live preview</p>
+        <ul class="task-list" id="preview"></ul>
+        <p class="muted small">Tip: press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to save from any field.</p>
+      </aside>
+    </div>`;
+
+  const formEl = root.querySelector("#task-form");
+  const previewEl = root.querySelector("#preview");
+  const renderPreview = (v) => {
+    previewEl.innerHTML = taskItem({
+      id: "preview", title: v.title.trim() || "Untitled task", description: "", priority: v.priority || "medium",
+      due: v.due, done: !!v.done, tags: v.tags ? v.tags.split(",") : [], subtasks: existing?.subtasks || [],
+    }, { preview: true });
+  };
+
+  let saved = false;
+  const form = createForm(formEl, {
+    initial: existing ? { ...existing } : { priority: "medium" },
+    validators: {
+      title: [rules.required("Give your task a title."), rules.minLength(3), rules.maxLength(80)],
+      description: [rules.maxLength(500)],
+      priority: [rules.oneOf(["low", "medium", "high"], "Pick a priority.")],
+      // Editing keeps an existing past date valid; new tasks must be today or later
+      due: [(v) => (editing && v === existing.due ? null : rules.notPast()(v))],
+      tags: [rules.tags()],
+    },
+    onChange: renderPreview,
+    onSubmit(v) {
+      const data = {
+        title: v.title.trim(), description: v.description.trim(), priority: v.priority, due: v.due,
+        tags: v.tags ? v.tags.split(",") : [],
+      };
+      saved = true;
+      if (editing) {
+        store.dispatch({ type: "TASK_UPDATE", id: params.id, changes: { ...data, done: v.done } });
+        toast("Changes saved", { type: "success" });
+        router.navigate(`/tasks/${params.id}`);
+      } else {
+        const task = normalizeTask({ ...data, id: uid(), createdAt: Date.now() });
+        store.dispatch({ type: "TASK_ADD", task });
+        toast(`Created “${task.title}”`, { type: "success" });
+        router.navigate(`/tasks/${task.id}`);
+      }
+    },
+  });
+
+  createTagInput(formEl.querySelector(".tag-input"), { onError: (msg) => form.setError("tags", msg) });
+
+  formEl.querySelector(".quick-dates").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-due]");
+    if (!btn) return;
+    const input = formEl.elements.due;
+    input.value = btn.dataset.due === "" ? "" : isoDay(Number(btn.dataset.due));
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+
+  renderPreview(form.values());
+  formEl.elements.title.focus();
+
+  // Router guard + tab-close guard for unsaved changes
+  router.setLeaveGuard(() => saved || !form.isDirty() ||
+    confirmDialog({ title: "Discard changes?", message: "You have unsaved changes to this task. If you leave now they'll be lost.", confirmText: "Discard", cancelText: "Keep editing", danger: true }));
+  const beforeUnload = (e) => { if (!saved && form.isDirty()) { e.preventDefault(); e.returnValue = ""; } };
+  window.addEventListener("beforeunload", beforeUnload);
+
+  return () => { form.destroy(); window.removeEventListener("beforeunload", beforeUnload); };
+}
+
+/* ======================= SETTINGS ======================= */
+
+function SettingsView(root) {
+  const { user, prefs, tasks, session } = store.getState();
+  const account = auth.getUser(session.userId);
+  const memberSince = new Date(account?.createdAt || Date.now()).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const swatches = (name, label) => `
+    <div class="swatches" role="radiogroup" aria-label="${label}">
+      ${COLORS.map(([c, n]) => `<label class="swatch" style="--c:${c}" title="${n}"><input type="radio" name="${name}" value="${c}" aria-label="${n}" /><span>${icon("check", 14)}</span></label>`).join("")}
+    </div>`;
+
+  root.innerHTML = `
+    <header class="page-head">
+      <div><h1>Settings</h1><p class="sub">Manage your profile, account, appearance and data.</p></div>
+    </header>
+
+    <div class="settings">
+      <section class="card">
+        <div class="section-head">
+          <h2>${icon("user", 18)}Profile</h2>
+          <p class="muted">How you appear in TaskFlow. Your email is also what you log in with.</p>
+        </div>
+        <form class="form" id="profile-form">
+          <div class="profile-preview">
+            <span class="avatar avatar-lg" id="avatar-preview"></span>
+            <div><strong id="name-preview"></strong><span class="muted small" id="email-preview"></span></div>
+          </div>
+          <div class="grid-2">
+            <div class="field" data-field="name">
+              <label for="f-name">Display name <span class="req">*</span></label>
+              <input id="f-name" name="name" maxlength="40" autocomplete="name" />
+              <small class="error" data-error-for="name"></small>
+            </div>
+            <div class="field" data-field="email">
+              <label for="f-email">Email <span class="req">*</span></label>
+              <input id="f-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" />
+              <small class="error" data-error-for="email"></small>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label">Avatar colour</span>
+            ${swatches("avatarColor", "Avatar colour")}
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" id="profile-reset" disabled>Discard</button>
+            <button type="submit" class="btn btn-primary" id="profile-save" disabled>Save profile</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>${icon("lock", 18)}Account &amp; security</h2>
+          <p class="muted">Member since ${esc(memberSince)}.</p>
+        </div>
+        <form class="form" id="password-form">
+          <h3 class="form-subtitle">Change password</h3>
+          ${passwordField({ name: "current", id: "p-current", label: "Current password", autocomplete: "current-password" })}
+          ${passwordField({ name: "next", id: "p-next", label: "New password", autocomplete: "new-password", meter: true })}
+          ${passwordField({ name: "confirm", id: "p-confirm", label: "Confirm new password", autocomplete: "new-password" })}
+          <div class="form-actions"><button type="submit" class="btn btn-primary">${icon("lock", 16)}Update password</button></div>
+        </form>
+
+        <div class="data-rows account-rows">
+          <div class="data-row">
+            <div><strong>Log out</strong><p class="muted small">End your session in this browser.</p></div>
+            <button type="button" class="btn btn-ghost" data-logout>${icon("logout", 16)}Log out</button>
+          </div>
+        </div>
+
+        <form class="form danger-zone" id="delete-form">
+          <div><strong>Delete account</strong><p class="muted small">Permanently removes your account and all ${plural(tasks.length, "task")} from this browser.</p></div>
+          <div class="field" data-field="password">
+            <label for="d-password" class="sr-only">Your password</label>
+            <div class="input-row">
+              <input id="d-password" name="password" type="password" placeholder="Enter your password to confirm" autocomplete="current-password" />
+              <button type="submit" class="btn btn-danger">${icon("trash", 16)}Delete</button>
+            </div>
+            <small class="error" data-error-for="password"></small>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>${icon("sun", 18)}Appearance</h2>
+          <p class="muted">Changes apply instantly.</p>
+        </div>
+        <form class="form" id="appearance-form">
+          <div class="field">
+            <span class="label">Theme</span>
+            <div class="theme-options" role="radiogroup" aria-label="Theme">
+              ${[["light", "sun", "Light"], ["dark", "moon", "Dark"], ["system", "monitor", "System"]].map(([v, ic, l]) => `
+                <label class="theme-opt"><input type="radio" name="theme" value="${v}" ${prefs.theme === v ? "checked" : ""} /><span>${icon(ic, 20)}${l}</span></label>`).join("")}
+            </div>
+          </div>
+          <div class="field">
+            <span class="label">Accent colour</span>
+            ${swatches("accent", "Accent colour")}
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>${icon("database", 18)}Data</h2>
+          <p class="muted">Your tasks are stored in this browser, separately for each account.</p>
+        </div>
+        <div class="data-rows">
+          <div class="data-row">
+            <div><strong>Export tasks</strong><p class="muted small">Download all ${plural(tasks.length, "task")} as a JSON file.</p></div>
+            <button type="button" class="btn btn-ghost" id="export">${icon("download", 16)}Export</button>
+          </div>
+          <div class="data-row">
+            <div><strong>Import tasks</strong><p class="muted small">Replace your tasks with a previously exported file.</p></div>
+            <button type="button" class="btn btn-ghost" id="import">${icon("upload", 16)}Import</button>
+            <input type="file" id="import-file" accept="application/json,.json" hidden />
+          </div>
+          <div class="data-row">
+            <div><strong>Reset tasks and settings</strong><p class="muted small">Restore the sample tasks and default settings. Your account stays.</p></div>
+            <button type="button" class="btn btn-ghost btn-ghost-danger" id="reset">${icon("refresh", 16)}Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>${icon("keyboard", 18)}Keyboard shortcuts</h2>
+          <p class="muted">Work without the mouse.</p>
+        </div>
+        <ul class="shortcuts">
+          <li><kbd>N</kbd><span>New task</span></li>
+          <li><kbd>/</kbd><span>Search tasks</span></li>
+          <li><kbd>D</kbd><span>Go to dashboard</span></li>
+          <li><kbd>T</kbd><span>Go to tasks</span></li>
+          <li><kbd>S</kbd><span>Go to settings</span></li>
+          <li><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span><span>Save the open form</span></li>
+          <li><kbd>Esc</kbd><span>Clear search · close menus</span></li>
+        </ul>
+      </section>
+    </div>`;
+
+  /* --- Profile form (validated, dirty-tracked, email must stay unique) --- */
+  const pf = root.querySelector("#profile-form");
+  const saveBtn = root.querySelector("#profile-save");
+  const resetBtn = root.querySelector("#profile-reset");
+  let profile = null;
+  const syncProfileUI = (v) => {
+    const av = root.querySelector("#avatar-preview");
+    av.textContent = initials(v.name);
+    av.style.background = v.avatarColor;
+    root.querySelector("#name-preview").textContent = v.name.trim() || "Your name";
+    root.querySelector("#email-preview").textContent = v.email.trim() || "No email set";
+    saveBtn.disabled = resetBtn.disabled = !(profile && profile.isDirty());
+  };
+  profile = createForm(pf, {
+    initial: user,
+    validators: {
+      name: [rules.required("Your name can't be empty."), rules.minLength(2), rules.maxLength(40)],
+      email: [rules.required("You need an email to log in."), rules.email(),
+        (v) => (auth.emailTaken(v, session.userId) ? "Another account already uses this email." : null)],
+    },
+    onChange: syncProfileUI,
+    onSubmit(v) {
+      const changes = { name: v.name.trim(), email: v.email.trim().toLowerCase() };
+      try { auth.updateProfile(session.userId, changes); }
+      catch (err) { profile.setError(err.field || "email", err.message); return; }
+      store.dispatch({ type: "USER_UPDATE", changes: { ...changes, avatarColor: v.avatarColor } });
+      profile.reset(changes);
+      syncProfileUI(profile.values());
+      toast("Profile saved", { type: "success" });
+    },
+  });
+  syncProfileUI(profile.values());
+  resetBtn.addEventListener("click", () => { profile.reset(store.getState().user); syncProfileUI(profile.values()); });
+  router.setLeaveGuard(() => !profile.isDirty() ||
+    confirmDialog({ title: "Discard profile changes?", message: "Your profile edits haven't been saved yet.", confirmText: "Discard", cancelText: "Keep editing", danger: true }));
+
+  /* --- Change password --- */
+  const pwEl = root.querySelector("#password-form");
+  const refreshMeter = bindPasswordMeter(pwEl, "next");
+  const pwForm = createForm(pwEl, {
+    validators: {
+      current: [rules.required("Enter your current password.")],
+      next: [rules.password(), (v, all) => (v && v === all.current ? "Choose a different password from your current one." : null)],
+      confirm: [rules.required("Type your new password again."), rules.matches("next")],
+    },
+    dependents: { next: ["confirm"], current: ["next"] },
+    async onSubmit(v) {
+      try {
+        await auth.changePassword(session.userId, v.current, v.next);
+      } catch (err) {
+        if (err.field) { pwForm.setError(err.field, err.message); pwEl.elements[err.field].focus(); }
+        else toast(err.message, { type: "error" });
+        return;
+      }
+      pwForm.reset({ current: "", next: "", confirm: "" });
+      refreshMeter();
+      toast("Password updated", { type: "success" });
+    },
+  });
+
+  /* --- Delete account --- */
+  const delEl = root.querySelector("#delete-form");
+  const delForm = createForm(delEl, {
+    validators: { password: [rules.required("Enter your password to confirm.")] },
+    async onSubmit(v) {
+      if (!(await auth.verifyPassword(session.userId, v.password))) {
+        delForm.setError("password", "That password is incorrect.");
+        return;
+      }
+      const ok = await confirmDialog({
+        title: "Delete your account?",
+        message: `This permanently deletes ${store.getState().user.email} and all of its tasks from this browser. It can't be undone.`,
+        confirmText: "Delete account", danger: true,
+      });
+      if (!ok) return;
+      if (lastEmail() === store.getState().user.email) rememberEmail("");
+      auth.deleteAccount(session.userId);
+      store.dispatch({ type: "SESSION_END" });
+      router.navigate(auth.hasAccounts() ? "/login" : "/register", { force: true });
+      toast("Your account was deleted");
+    },
+  });
+
+  /* --- Appearance (applies immediately) --- */
+  const af = root.querySelector("#appearance-form");
+  af.elements.accent.value = prefs.accent;
+  af.addEventListener("change", (e) => store.dispatch({ type: "PREFS_UPDATE", changes: { [e.target.name]: e.target.value } }));
+
+  /* --- Data --- */
+  root.querySelector("#export").addEventListener("click", () => {
+    const s = store.getState();
+    const blob = new Blob([JSON.stringify({ app: "taskflow", version: 2, exportedAt: new Date().toISOString(), tasks: s.tasks }, null, 2)], { type: "application/json" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `taskflow-${isoDay()}.json` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast(`Exported ${plural(s.tasks.length, "task")}`, { type: "success" });
+  });
+
+  const fileInput = root.querySelector("#import-file");
+  root.querySelector("#import").addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files[0];
+    fileInput.value = "";
+    if (!file) return;
+    try {
+      const imported = parseImport(JSON.parse(await file.text()));
+      const ok = await confirmDialog({
+        title: "Import tasks?",
+        message: `This replaces your ${plural(store.getState().tasks.length, "current task")} with ${plural(imported.length, "task")} from “${file.name}”.`,
+        confirmText: "Import",
+      });
+      if (!ok) return;
+      store.dispatch({ type: "IMPORT", tasks: imported });
+      toast(`Imported ${plural(imported.length, "task")}`, { type: "success" });
+      router.refresh();
+    } catch (err) {
+      toast(err instanceof SyntaxError ? "That file isn't valid JSON." : err.message, { type: "error" });
+    }
+  });
+
+  root.querySelector("#reset").addEventListener("click", async () => {
+    const ok = await confirmDialog({
+      title: "Reset tasks and settings?",
+      message: "Your tasks and settings will be replaced with the sample data. Your account and login stay the same. Export first if you want a backup.",
+      confirmText: "Reset", danger: true,
+    });
+    if (!ok) return;
+    store.dispatch({ type: "RESET" });
+    toast("Tasks and settings were reset", { type: "success" });
+    router.navigate("/", { force: true });
+  });
+
+  return () => { profile.destroy(); pwForm.destroy(); delForm.destroy(); };
+}
+
+/* ======================= AUTH: shared pieces ======================= */
+
+/** Password input with show/hide button, optional strength meter, Caps Lock hint. */
+const passwordField = ({ name, id, label, autocomplete, meter = false }) => `
+  <div class="field" data-field="${name}">
+    <label for="${id}">${label}</label>
+    <div class="password-wrap">
+      <input id="${id}" name="${name}" type="password" autocomplete="${autocomplete}" maxlength="128" />
+      <button type="button" class="pw-toggle" data-pw-toggle aria-label="Show password" title="Show password">${icon("eye", 18)}</button>
+    </div>
+    ${meter ? `
+      <div class="pw-meter" data-meter-for="${name}" data-score="0">
+        <div class="pw-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <span class="pw-label" aria-live="polite"></span>
+      </div>
+      <ul class="pw-rules" data-rules-for="${name}">
+        <li data-rule="len">${icon("check", 11)}At least 8 characters</li>
+        <li data-rule="letter">${icon("check", 11)}A letter</li>
+        <li data-rule="num">${icon("check", 11)}A number</li>
+      </ul>` : ""}
+    <small class="caps-hint" hidden>${icon("alert", 13)}Caps Lock is on</small>
+    <small class="error" data-error-for="${name}"></small>
+  </div>`;
+
+function bindPasswordMeter(formEl, name) {
+  const input = formEl.elements[name];
+  const meter = formEl.querySelector(`[data-meter-for="${name}"]`);
+  const list = formEl.querySelector(`[data-rules-for="${name}"]`);
+  const update = () => {
+    const v = input.value;
+    const s = passwordStrength(v);
+    meter.dataset.score = s.score;
+    meter.querySelector(".pw-label").textContent = s.label;
+    list.querySelector('[data-rule="len"]').classList.toggle("ok", v.length >= 8);
+    list.querySelector('[data-rule="letter"]').classList.toggle("ok", /[a-z]/i.test(v));
+    list.querySelector('[data-rule="num"]').classList.toggle("ok", /\d/.test(v));
+  };
+  input.addEventListener("input", update);
+  update();
+  return update;
+}
+
+const STORAGE_WARNING = "This browser is blocking storage, so accounts and tasks will be lost when you close this page. Open <strong>index.html</strong> directly in Chrome, Edge or Firefox to keep them.";
+
+/** Banner above a form. `html` must be trusted: escape any user input first. */
+function showAlert(el, html, type = "error") {
+  el.hidden = !html;
+  el.className = `form-alert form-alert-${type}`;
+  el.innerHTML = html ? `${icon(type === "error" ? "alert" : "info", 16)}<span>${html}</span>` : "";
+}
+
+/** Pre-fill the login form with the last account used in this browser. */
+const LAST_EMAIL_KEY = "taskflow-last-email";
+const rememberEmail = (email) => { try { LOCAL_STORE.setItem(LAST_EMAIL_KEY, email); } catch { /* ignore */ } };
+const lastEmail = () => { try { return LOCAL_STORE.getItem(LAST_EMAIL_KEY) || ""; } catch { return ""; } };
+
+/** Only follow ?next= links that stay inside the app. */
+const safeNext = (next) =>
+  typeof next === "string" && next.startsWith("/") && !next.startsWith("//") && !/^\/(login|register)\b/.test(next) ? next : null;
+
+/** Data for a brand-new account: empty, sample tasks, or tasks saved before accounts existed. */
+function newUserData(user, { starter = false, legacy = null } = {}) {
+  const seed = seedState();
+  const base = starter && legacy ? legacy : { ...seed, tasks: starter ? seed.tasks : [] };
+  return { ...base, prefs: { ...base.prefs, ...store.getState().prefs }, user: { ...base.user, name: user.name, email: user.email } };
+}
+
+/** Load a user's data into the store: this is what "being logged in" means to the rest of the app. */
+function startUserSession(user, data) {
+  const d = data || loadUserData(user.id) || newUserData(user);
+  d.user = { ...d.user, name: user.name, email: user.email };
+  store.dispatch({ type: "SESSION_START", userId: user.id, data: d });
+}
+
+async function logout() {
+  if (!(await router.confirmLeave())) return; // respects "unsaved changes" guards
+  auth.endSession();
+  store.dispatch({ type: "SESSION_END" });
+  router.navigate("/login", { force: true });
+  toast("You've been logged out");
+}
+
+function authLayout(inner) {
+  const sample = [
+    { title: "Ship the onboarding flow", priority: "high", due: isoDay(0), tags: ["work"] },
+    { title: "Review design feedback", priority: "medium", due: isoDay(2), subtasks: [{ text: "a", done: true }, { text: "b" }] },
+    { title: "Book flights for June", priority: "low", done: true, tags: ["travel"] },
+  ].map((t) => taskItem(normalizeTask(t), { preview: true })).join("");
+  return `
+    <div class="auth">
+      <section class="auth-hero">
+        <div class="brand brand-hero"><span class="logo">${icon("check")}</span>TaskFlow</div>
+        <div class="hero-copy">
+          <h2>Organise your work, one task at a time.</h2>
+          <ul class="hero-points">
+            <li>${icon("flag", 18)}Plan with priorities, due dates and tags</li>
+            <li>${icon("list", 18)}Break big jobs into subtasks</li>
+            <li>${icon("shield", 18)}Works offline. Your data stays in this browser</li>
+          </ul>
+        </div>
+        <ul class="task-list hero-list" aria-hidden="true">${sample}</ul>
+      </section>
+      <section class="auth-panel">
+        <button type="button" class="icon-btn auth-theme" data-theme-toggle></button>
+        <div class="auth-card">${inner}</div>
+      </section>
+    </div>`;
+}
+
+/* ======================= LOG IN ======================= */
+
+function LoginView(root, { query }) {
+  const nextQs = query.next ? `?next=${encodeURIComponent(query.next)}` : "";
+  root.innerHTML = authLayout(`
+    <h1>Welcome back</h1>
+    <p class="sub">Log in to pick up where you left off.</p>
+    <div class="form-alert" id="auth-alert" role="alert" hidden></div>
+    <form class="form" id="login-form">
+      <div class="field" data-field="email">
+        <label for="l-email">Email</label>
+        <div class="input-icon">${icon("mail", 17)}<input id="l-email" name="email" type="email" autocomplete="username" placeholder="you@example.com" /></div>
+        <small class="error" data-error-for="email"></small>
+      </div>
+      ${passwordField({ name: "password", id: "l-password", label: "Password", autocomplete: "current-password" })}
+      <label class="check-row"><input type="checkbox" name="remember" /><span class="box">${icon("check", 12)}</span>Keep me logged in for 30 days</label>
+      <button type="submit" class="btn btn-primary btn-lg btn-block">Log in</button>
+    </form>
+    <p class="auth-switch">New to TaskFlow? <a href="#/register${nextQs}">Create an account</a></p>`);
+  syncThemeButtons();
+
+  const formEl = root.querySelector("#login-form");
+  const alertEl = root.querySelector("#auth-alert");
+  if (!STORAGE_PERSISTENT) showAlert(alertEl, STORAGE_WARNING, "info");
+  else if (!auth.hasAccounts()) showAlert(alertEl, `There are no accounts in this browser yet. <a href="#/register${nextQs}">Create one</a> to get started.`, "info");
+  else if (query.next) showAlert(alertEl, "Please log in to continue.", "info");
+
+  const prefill = lastEmail();
+
+  const form = createForm(formEl, {
+    initial: { email: prefill, remember: true },
+    validators: {
+      email: [rules.required("Enter your email."), rules.email()],
+      password: [rules.required("Enter your password.")],
+    },
+    async onSubmit(v) {
+      showAlert(alertEl, "");
+      try {
+        const user = await auth.login(v.email, v.password);
+        auth.startSession(user.id, v.remember);
+        rememberEmail(user.email);
+        startUserSession(user);
+        toast(`Welcome back, ${user.name.split(" ")[0]}!`, { type: "success" });
+        router.navigate(safeNext(query.next) || "/", { force: true });
+      } catch (err) {
+        showAlert(alertEl, esc(err.message));
+        formEl.elements.password.value = "";
+        formEl.elements.password.focus();
+      }
+    },
+  });
+
+  (prefill ? formEl.elements.password : formEl.elements.email).focus();
+  return () => form.destroy();
+}
+
+/* ======================= REGISTER ======================= */
+
+function RegisterView(root, { query }) {
+  const nextQs = query.next ? `?next=${encodeURIComponent(query.next)}` : "";
+  const legacy = auth.hasAccounts() ? null : loadLegacyData();
+  const starterLabel = legacy
+    ? `Bring over the ${plural(legacy.tasks.length, "task")} already saved in this browser`
+    : "Add a few sample tasks to explore the app";
+
+  root.innerHTML = authLayout(`
+    <h1>Create your account</h1>
+    <p class="sub">It takes under a minute, and no internet is needed.</p>
+    <div class="form-alert" id="auth-alert" role="alert" hidden></div>
+    <form class="form" id="register-form">
+      <div class="field" data-field="name">
+        <label for="r-name">Full name</label>
+        <div class="input-icon">${icon("user", 17)}<input id="r-name" name="name" maxlength="40" autocomplete="name" placeholder="Alex Morgan" /></div>
+        <small class="error" data-error-for="name"></small>
+      </div>
+      <div class="field" data-field="email">
+        <label for="r-email">Email</label>
+        <div class="input-icon">${icon("mail", 17)}<input id="r-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" /></div>
+        <small class="error" data-error-for="email"></small>
+      </div>
+      ${passwordField({ name: "password", id: "r-password", label: "Password", autocomplete: "new-password", meter: true })}
+      ${passwordField({ name: "confirm", id: "r-confirm", label: "Confirm password", autocomplete: "new-password" })}
+      <label class="check-row"><input type="checkbox" name="starter" /><span class="box">${icon("check", 12)}</span>${starterLabel}</label>
+      <button type="submit" class="btn btn-primary btn-lg btn-block">Create account</button>
+      <p class="fine-print">${icon("lock", 13)}<span>Your account is stored only in this browser. Passwords are hashed and never saved as plain text.</span></p>
+    </form>
+    <p class="auth-switch">Already have an account? <a href="#/login${nextQs}">Log in</a></p>`);
+  syncThemeButtons();
+
+  const formEl = root.querySelector("#register-form");
+  const alertEl = root.querySelector("#auth-alert");
+  if (!STORAGE_PERSISTENT) showAlert(alertEl, STORAGE_WARNING, "info");
+
+  const form = createForm(formEl, {
+    initial: { starter: true },
+    validators: {
+      name: [rules.required("Tell us your name."), rules.minLength(2), rules.maxLength(40)],
+      email: [rules.required("Enter your email."), rules.email(), (v) => (auth.emailTaken(v) ? "An account with this email already exists." : null)],
+      password: [rules.password()],
+      confirm: [rules.required("Type your password again."), rules.matches("password")],
+    },
+    dependents: { password: ["confirm"] },
+    async onSubmit(v) {
+      showAlert(alertEl, STORAGE_PERSISTENT ? "" : STORAGE_WARNING, "info");
+      try {
+        const user = await auth.register({ name: v.name, email: v.email, password: v.password });
+        const data = newUserData(user, { starter: v.starter, legacy });
+        if (legacy && v.starter) clearLegacyData();
+        rememberEmail(user.email);
+        auth.startSession(user.id, true);
+        startUserSession(user, data);
+        toast(`Welcome to TaskFlow, ${user.name.split(" ")[0]}!`, { type: "success" });
+        router.navigate(safeNext(query.next) || "/", { force: true });
+      } catch (err) {
+        if (err.field) form.setError(err.field, err.message);
+        else showAlert(alertEl, esc(err.message || "Something went wrong. Please try again."));
+      }
+    },
+  });
+  bindPasswordMeter(formEl, "password");
+  formEl.elements.name.focus();
+  return () => form.destroy();
+}
+
+/* ======================= 404 ======================= */
+
+function NotFoundView(root) {
+  root.innerHTML = `
+    <div class="not-found">
+      <p class="big">404</p>
+      <h1>Page not found</h1>
+      <p class="muted">The page or task you're looking for doesn't exist. It may have been deleted.</p>
+      <div class="head-actions">
+        <a class="btn btn-primary" href="#/">Go to dashboard</a>
+        <a class="btn btn-ghost" href="#/tasks">View tasks</a>
+      </div>
+    </div>`;
+}
+
+/* ======================= ROUTER ======================= */
+
+const router = createRouter(
+  [
+    { path: "/login", view: LoginView, title: "Log in", guest: true },
+    { path: "/register", view: RegisterView, title: "Create account", guest: true },
+    { path: "/", view: DashboardView, title: "Dashboard" },
+    { path: "/tasks", view: TasksView, title: "Tasks" },
+    { path: "/tasks/new", view: TaskFormView, title: "New task" }, // must come before /tasks/:id
+    { path: "/tasks/:id", view: TaskDetailView, title: "Task" },
+    { path: "/tasks/:id/edit", view: TaskFormView, title: "Edit task" },
+    { path: "/settings", view: SettingsView, title: "Settings" },
+  ],
+  { notFound: NotFoundView, outlet, onRoute: highlightNav, beforeEach: authGuard }
+);
+
+/**
+ * Route guard. Every page needs a login except "guest" pages (login/register),
+ * which logged-in users skip. Returns a path to redirect to, or null to continue.
+ */
+function authGuard(route, { path, fullPath }) {
+  const loggedIn = !!store.getState().session;
+  if (route && route.guest) return loggedIn ? "/" : null;
+  if (loggedIn) return null;
+  const entry = auth.hasAccounts() ? "/login" : "/register";
+  return path === "/" ? entry : `${entry}?next=${encodeURIComponent(fullPath)}`;
+}
+
+function highlightNav({ path, route }) {
+  document.body.classList.toggle("auth-mode", !!(route && route.guest));
+  const section = path === "/" ? "dashboard" : path === "/tasks/new" ? "new" : path.startsWith("/tasks") ? "tasks" : path === "/settings" ? "settings" : "";
+  document.querySelectorAll("[data-route]").forEach((a) => {
+    if (a.dataset.route === section) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  closeSidebar();
+}
+
+/* ======================= APP CHROME ======================= */
+
+document.querySelectorAll("[data-icon]").forEach((el) => { el.innerHTML = icon(el.dataset.icon); el.classList.add("i"); });
+
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+const isDark = (prefs) => prefs.theme === "dark" || (prefs.theme === "system" && darkQuery.matches);
+
+function syncThemeButtons() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+    btn.innerHTML = icon(dark ? "sun" : "moon");
+    btn.setAttribute("aria-label", label);
+    btn.title = label;
+  });
+}
+function applyPrefs(prefs) {
+  document.documentElement.dataset.theme = isDark(prefs) ? "dark" : "light";
+  document.documentElement.style.setProperty("--primary", prefs.accent);
+  syncThemeButtons();
+}
+darkQuery.addEventListener("change", () => applyPrefs(store.getState().prefs));
+
+// One delegated handler for buttons that appear in several places
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-theme-toggle]")) {
+    store.dispatch({ type: "PREFS_UPDATE", changes: { theme: document.documentElement.dataset.theme === "dark" ? "light" : "dark" } });
+    return;
+  }
+  if (e.target.closest("[data-logout]")) { logout(); return; }
+  const pw = e.target.closest("[data-pw-toggle]");
+  if (pw) {
+    const input = pw.parentElement.querySelector("input");
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    pw.innerHTML = icon(show ? "eyeOff" : "eye", 18);
+    pw.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    pw.title = pw.getAttribute("aria-label");
+    input.focus();
+  }
+});
+
+// Caps Lock warning on password fields
+["keydown", "keyup"].forEach((type) => document.addEventListener(type, (e) => {
+  const wrap = e.target.closest && e.target.closest(".password-wrap");
+  if (!wrap || !e.getModifierState) return;
+  const hint = wrap.parentElement.querySelector(".caps-hint");
+  if (hint) hint.hidden = !e.getModifierState("CapsLock");
+}));
+
+function renderChrome(state) {
+  applyPrefs(state.prefs);
+  const s = selectors.stats(state);
+  const count = document.getElementById("count-tasks");
+  count.textContent = s.active || "";
+  count.classList.toggle("alert", s.overdue > 0);
+  count.title = s.overdue ? `${s.overdue} overdue` : "";
+
+  const tags = selectors.allTags(state).slice(0, 8);
+  document.getElementById("tag-section").hidden = !tags.length;
+  document.getElementById("sidebar-tags").innerHTML = tags.map(({ tag, count }) =>
+    `<a href="#/tasks?tag=${encodeURIComponent(tag)}"><span class="hash">#</span>${esc(tag)}<span class="nav-count">${count}</span></a>`).join("");
+
+  document.getElementById("user-card").innerHTML = `
+    <span class="avatar" style="background:${esc(state.user.avatarColor)}">${esc(initials(state.user.name))}</span>
+    <span class="user-text"><strong>${esc(state.user.name)}</strong><span>${esc(state.user.email)}</span></span>`;
+}
+store.subscribe(renderChrome);
+renderChrome(store.getState());
+
+/* Mobile sidebar */
+const menuBtn = document.getElementById("menu-btn");
+function openSidebar() { document.body.classList.add("nav-open"); menuBtn.setAttribute("aria-expanded", "true"); }
+function closeSidebar() { document.body.classList.remove("nav-open"); menuBtn.setAttribute("aria-expanded", "false"); }
+menuBtn.addEventListener("click", () => (document.body.classList.contains("nav-open") ? closeSidebar() : openSidebar()));
+document.getElementById("backdrop").addEventListener("click", closeSidebar);
+
+/* Keyboard shortcuts (only when logged in) */
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeSidebar();
+  if (!store.getState().session) return;
+  const t = e.target;
+  if (e.ctrlKey || e.metaKey || e.altKey || t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) return;
+  if (document.getElementById("dialog").open) return;
+  const go = { n: "/tasks/new", d: "/", t: "/tasks", s: "/settings" }[e.key.toLowerCase()];
+  if (go) { e.preventDefault(); router.navigate(go); }
+  else if (e.key === "/") {
+    e.preventDefault();
+    const search = document.getElementById("search");
+    if (search) search.focus();
+    else { ui.focusSearch = true; router.navigate("/tasks"); }
+  }
+});
+
+/* Logging out in another tab logs this tab out too */
+window.addEventListener("storage", (e) => {
+  if (e.key !== auth.SESSION_KEY && e.key !== null) return;
+  if (store.getState().session && !auth.currentSession()) {
+    store.dispatch({ type: "SESSION_END" });
+    router.navigate("/login", { force: true });
+    toast("You were logged out in another tab");
+  }
+});
+
+/* Start: restore a saved session, then render the current route */
+const saved = auth.currentSession();
+if (saved) startUserSession(saved.user);
+router.start();
+
+</script>
+</body>
+</html>
